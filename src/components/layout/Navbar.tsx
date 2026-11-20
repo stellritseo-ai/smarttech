@@ -22,6 +22,7 @@ import {
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { INITIAL_CATEGORIES } from '@/data/seedData';
+import logoImg from '@/app/assets/logo.png';
 
 export default function Navbar() {
   const router = useRouter();
@@ -110,18 +111,13 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 gap-4">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center space-x-2 shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-slate-950 flex items-center justify-center text-white font-black text-xl shadow-md border border-slate-800">
-              ST<span className="text-brand-500 text-sm ml-0.5">•</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold tracking-tight text-xl text-slate-900 leading-none">
-                SMART TECH
-              </span>
-              <span className="text-[10px] font-semibold tracking-widest text-brand-600 uppercase mt-0.5">
-                Shopping
-              </span>
-            </div>
+          <Link href="/" className="flex items-center shrink-0 py-1" aria-label="Smart Tech Shopping Home">
+            <Image
+              src={logoImg}
+              alt="Smart Tech Shopping"
+              priority
+              className="h-10 sm:h-12 w-auto object-contain"
+            />
           </Link>
 
           {/* Desktop Search Bar with Live Suggestions */}
