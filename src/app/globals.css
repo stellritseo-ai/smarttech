@@ -5,6 +5,13 @@
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
+  --brand-navy: #081f4d;
+  --brand-lime: #6ec800;
+  --header-height: 7.5rem;
+}
+
+html {
+  scroll-padding-top: var(--header-height);
 }
 
 body {
@@ -13,6 +20,107 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible visually-hidden utility (reveals on focus-within for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* State-aware sticky header using CSS Scroll State Queries + IntersectionObserver fallback */
+.site-header-sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  container-type: scroll-state;
+  container-name: site-header;
+}
+
+.site-header-surface {
+  background-color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgb(226 232 240 / 0.75);
+  box-shadow: 0 1px 2px rgb(8 31 77 / 0.03);
+  transition: background-color 220ms ease-out, border-color 220ms ease-out, box-shadow 220ms ease-out;
+}
+
+@container site-header scroll-state(stuck: top) {
+  .site-header-surface {
+    background-color: rgb(255 255 255 / 0.96);
+    border-bottom-color: rgb(203 213 225 / 0.85);
+    box-shadow:
+      0 12px 32px -8px rgb(8 31 77 / 0.10),
+      0 2px 6px -1px rgb(8 31 77 / 0.05);
+  }
+}
+
+/* Fallback for browsers without scroll-state container queries (Firefox/Safari) */
+.site-header-sticky.is-stuck .site-header-surface {
+  background-color: rgb(255 255 255 / 0.96);
+  border-bottom-color: rgb(203 213 225 / 0.85);
+  box-shadow:
+    0 12px 32px -8px rgb(8 31 77 / 0.10),
+    0 2px 6px -1px rgb(8 31 77 / 0.05);
+}
+
+/* High-contrast keyboard focus rings on sticky header controls */
+.site-header-sticky :where(a, button, input):focus-visible {
+  outline: 2px solid var(--brand-navy);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .site-header-sticky :where(a, button, input):focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+/* Hover bridge between trigger and dropdown panel so pointer traversal never flickers */
+.nav-dropdown-bridge::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  block-size: 0.75rem;
+}
+
+/* Natural popover entrance animation: compositor-only, spring linear() with ease-out fallback */
+.nav-popover-enter {
+  animation: nav-fade-in 150ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-popover-enter {
+    animation:
+      nav-pop-scale 240ms ease-out both,
+      nav-fade-in 150ms ease-out both;
+    animation:
+      nav-pop-scale 280ms linear(0, 0.45 15%, 1.04 42%, 0.99 68%, 1) both,
+      nav-fade-in 150ms ease-out both;
+  }
+}
+
+@keyframes nav-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nav-pop-scale {
+  from {
+    scale: 0.96;
+    translate: 0 -4px;
+  }
 }
 
 /* Custom scrollbar */
