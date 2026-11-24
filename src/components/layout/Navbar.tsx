@@ -375,14 +375,14 @@ export default function Navbar() {
               {/* Brand Logo */}
               <Link
                 href="/"
-                className="flex items-center shrink-0 rounded-xl py-1 transition duration-150 hover:opacity-90 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#081f4d]"
+                className="flex items-center shrink-0 rounded-xl transition duration-150 hover:opacity-90 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#081f4d]"
                 aria-label="Smart Tech Shopping — Home"
               >
                 <Image
                   src={logoImg}
                   alt="Smart Tech Shopping"
                   priority
-                  className="h-9 sm:h-10 lg:h-[42px] w-auto object-contain select-none"
+                  className="h-11 sm:h-12 lg:h-[54px] w-auto object-contain select-none"
                 />
               </Link>
 
