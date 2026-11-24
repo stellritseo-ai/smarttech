@@ -251,6 +251,8 @@ export default function Navbar() {
       window.matchMedia('(hover: hover)').matches &&
       e.pointerType !== 'touch'
     ) {
+      setShowSearchDropdown(false);
+      setUserDropdownOpen(false);
       setCategoriesOpen(true);
     }
   };
@@ -262,6 +264,8 @@ export default function Navbar() {
   };
 
   const handleMegaTriggerClick = () => {
+    setShowSearchDropdown(false);
+    setUserDropdownOpen(false);
     if (categoriesOpen && !categoriesPinned) {
       // Pin open if already hover-previewed
       setCategoriesPinned(true);
@@ -364,7 +368,7 @@ export default function Navbar() {
         <div className="site-header-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Primary Row: Brand + Spotlight Search + Action Cluster */}
-            <div className="flex items-center justify-between h-[72px] gap-4 lg:gap-8">
+            <div className="relative z-20 flex items-center justify-between h-[72px] gap-4 lg:gap-8">
               {/* Brand Logo */}
               <Link
                 href="/"
@@ -398,10 +402,15 @@ export default function Navbar() {
                       placeholder="Search iPhone 16 Pro, MacBook M3, Sony audio, cameras..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      onFocus={() => setShowSearchDropdown(true)}
+                      onFocus={() => {
+                        setCategoriesOpen(false);
+                        setCategoriesPinned(false);
+                        setUserDropdownOpen(false);
+                        setShowSearchDropdown(true);
+                      }}
                       aria-expanded={showSearchDropdown}
                       aria-controls="spotlight-search-popover"
-                      className="w-full h-11 pl-11 pr-20 bg-slate-100/75 hover:bg-slate-100 focus:bg-white border border-slate-200/80 hover:border-slate-300/90 rounded-full text-[13px] text-slate-900 placeholder-slate-400/95 focus:border-[#081f4d]/40 focus:ring-4 focus:ring-brand-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] transition-all duration-200 [&::-webkit-search-cancel-button]:hidden"
+                      className="w-full h-11 pl-11 pr-20 bg-slate-100/75 hover:bg-slate-100 focus:bg-white border border-slate-200/80 hover:border-slate-300/90 rounded-full text-[13px] text-slate-900 placeholder-slate-400/95 focus:outline-none focus:border-[#081f4d] focus:ring-4 focus:ring-[#081f4d]/10 transition-all duration-200 [&::-webkit-search-cancel-button]:hidden"
                     />
 
                     {searchQuery ? (
@@ -441,7 +450,7 @@ export default function Navbar() {
                 {showSearchDropdown && (
                   <div
                     id="spotlight-search-popover"
-                    className="nav-popover-enter origin-top absolute top-full left-0 right-0 mt-2.5 bg-white/98 backdrop-blur-2xl rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.22),0_0_0_1px_rgba(15,23,42,0.06)] overflow-hidden z-50"
+                    className="nav-popover-enter origin-top absolute top-full left-0 right-0 mt-2.5 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
                   >
                     {searchQuery.trim().length >= 2 ? (
                       <div>
@@ -682,14 +691,19 @@ export default function Navbar() {
                     <>
                       <button
                         type="button"
-                        onClick={() => setUserDropdownOpen((v) => !v)}
+                        onClick={() => {
+                          setShowSearchDropdown(false);
+                          setCategoriesOpen(false);
+                          setCategoriesPinned(false);
+                          setUserDropdownOpen((v) => !v);
+                        }}
                         aria-expanded={userDropdownOpen}
                         aria-controls="user-account-menu"
                         className="h-10 flex items-center gap-2 pl-1.5 pr-3 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200/90 text-xs font-semibold transition-all duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
                       >
                         <span
                           aria-hidden="true"
-                          className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#081f4d] to-brand-600 text-white text-[11px] flex items-center justify-center font-extrabold shadow-xs"
+                          className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#081f4d] to-brand-600 text-white text-[11px] flex items-center justify-center font-extrabold shadow-sm"
                         >
                           {user.name.charAt(0).toUpperCase()}
                         </span>
@@ -707,7 +721,7 @@ export default function Navbar() {
                       {userDropdownOpen && (
                         <div
                           id="user-account-menu"
-                          className="nav-popover-enter origin-top-right absolute right-0 mt-2.5 w-64 bg-white/98 backdrop-blur-2xl rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.22),0_0_0_1px_rgba(15,23,42,0.06)] py-2 z-50"
+                          className="nav-popover-enter origin-top-right absolute right-0 mt-2.5 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] py-2 z-50"
                         >
                           <div className="px-4 py-3 border-b border-slate-100">
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
@@ -835,7 +849,7 @@ export default function Navbar() {
             {/* 3. Secondary Department Navigation Bar (Desktop) */}
             <nav
               aria-label="Primary"
-              className="hidden md:flex items-center justify-between h-11 border-t border-slate-200/60"
+              className="relative z-10 hidden md:flex items-center justify-between h-11 border-t border-slate-200/60"
             >
               <div className="flex items-center gap-6 min-w-0">
                 {/* All Departments Mega Menu Trigger */}
@@ -876,7 +890,7 @@ export default function Navbar() {
                   {categoriesOpen && (
                     <div
                       id="departments-mega-menu"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2.5 w-[780px] max-w-[calc(100dvw-3rem)] bg-white/98 backdrop-blur-2xl rounded-3xl shadow-[0_28px_70px_-14px_rgba(8,31,77,0.24),0_0_0_1px_rgba(15,23,42,0.06)] p-6 z-50 grid grid-cols-12 gap-6"
+                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2.5 w-[780px] max-w-[calc(100dvw-3rem)] bg-white border border-slate-200/90 rounded-3xl shadow-[0_28px_70px_-14px_rgba(8,31,77,0.26),0_4px_16px_-2px_rgba(15,23,42,0.08)] p-6 z-50 grid grid-cols-12 gap-6"
                     >
                       {/* Left 7 Columns: Department Grid */}
                       <div className="col-span-7 flex flex-col justify-between">
@@ -1089,7 +1103,7 @@ export default function Navbar() {
             <nav
               id="mobile-nav-drawer"
               aria-label="Mobile"
-              className="nav-popover-enter origin-top md:hidden relative z-40 border-t border-slate-200/90 bg-white/98 backdrop-blur-2xl px-4 pt-4 pb-6 space-y-5 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.22)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
+              className="nav-popover-enter origin-top md:hidden relative z-40 border-t border-slate-200/90 bg-white px-4 pt-4 pb-6 space-y-5 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.24)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
             >
               {/* Mobile Search */}
               <form onSubmit={handleSearchSubmit} role="search" className="relative">
@@ -1106,7 +1120,7 @@ export default function Navbar() {
                   placeholder="Search flagship devices, laptops, audio..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-11 pl-10 pr-4 bg-slate-100/90 border border-slate-200/80 rounded-full text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#081f4d]/40 focus:ring-2 focus:ring-brand-500/20 focus-visible:outline-2 focus-visible:outline-[#081f4d] [&::-webkit-search-cancel-button]:hidden"
+                  className="w-full h-11 pl-10 pr-4 bg-slate-100/90 border border-slate-200/80 rounded-full text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#081f4d] focus:ring-4 focus:ring-[#081f4d]/10 [&::-webkit-search-cancel-button]:hidden"
                 />
               </form>
 
