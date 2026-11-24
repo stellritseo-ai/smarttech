@@ -27,7 +27,7 @@ import {
   Home,
   Watch,
   Zap,
-  PhoneCall,
+  Mail,
   TrendingUp,
   Star,
   PackageCheck,
@@ -327,7 +327,7 @@ export default function Navbar() {
             <p className="text-slate-300/95 font-normal truncate">
               Free Express Air Shipping Over{' '}
               <strong className="text-white font-semibold tabular-nums">$99</strong>
-              <span className="hidden sm:inline">
+              <span className="hidden xl:inline">
                 <span aria-hidden="true" className="mx-2 text-slate-600">
                   •
                 </span>
@@ -336,24 +336,27 @@ export default function Navbar() {
             </p>
           </div>
 
-          <div className="hidden sm:flex items-center gap-4 text-slate-400 shrink-0">
+          <div className="hidden sm:flex items-center gap-4 text-slate-300 shrink-0">
+            <a
+              href="mailto:Smarttechshopping1@gmail.com"
+              className="hover:text-white transition-colors flex items-center gap-1.5 py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#7be000] shrink-0" aria-hidden="true" />
+              <span>
+                Available 24/7 at{' '}
+                <strong className="text-white font-semibold">Smarttechshopping1@gmail.com</strong>
+              </span>
+            </a>
+            <span aria-hidden="true" className="hidden lg:inline-block w-px h-3 bg-white/15" />
             <Link
               href="/track-order"
-              className="hover:text-white transition-colors flex items-center gap-1.5 py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="hidden lg:flex items-center gap-1.5 py-1 text-slate-400 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Truck className="w-3.5 h-3.5 text-[#7be000]" aria-hidden="true" />
               <span>Track Order</span>
             </Link>
-            <span aria-hidden="true" className="w-px h-3 bg-white/15" />
-            <Link
-              href="/contact"
-              className="hover:text-white transition-colors flex items-center gap-1.5 py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <PhoneCall className="w-3 h-3 text-slate-400" aria-hidden="true" />
-              <span className="tabular-nums">1-800-555-TECH</span>
-            </Link>
-            <span aria-hidden="true" className="hidden lg:inline-block w-px h-3 bg-white/15" />
-            <span className="hidden lg:inline-flex items-center gap-1 text-[10px] font-mono text-slate-400/90 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.07]">
+            <span aria-hidden="true" className="hidden xl:inline-block w-px h-3 bg-white/15" />
+            <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-mono text-slate-400/90 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.07]">
               USD $ &middot; US/CA
             </span>
           </div>
@@ -1203,18 +1206,24 @@ export default function Navbar() {
               </div>
 
               {/* Mobile Utility Footer */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 px-1">
+              <div className="pt-3 border-t border-slate-100 flex flex-col gap-2 text-[11px] text-slate-500 px-1">
+                <a
+                  href="mailto:Smarttechshopping1@gmail.com"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-[#081f4d]"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#6ec800] shrink-0" aria-hidden="true" />
+                  <span>
+                    Available 24/7 at{' '}
+                    <strong className="font-semibold text-[#081f4d]">
+                      Smarttechshopping1@gmail.com
+                    </strong>
+                  </span>
+                </a>
                 <span className="inline-flex items-center gap-1.5 font-medium">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#6ec800]" aria-hidden="true" />
                   2-Year Official Warranty
                 </span>
-                <Link
-                  href="/contact"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-semibold text-[#081f4d] tabular-nums"
-                >
-                  1-800-555-TECH
-                </Link>
               </div>
             </nav>
           </>
