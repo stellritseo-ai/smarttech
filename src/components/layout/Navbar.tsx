@@ -31,29 +31,40 @@ import {
   TrendingUp,
   Star,
   PackageCheck,
+  Lightbulb,
+  Compass,
+  Flame,
+  BookOpen,
+  Info,
+  FileText,
+  Lock,
+  RotateCcw,
+  Tag,
+  Cpu,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { INITIAL_CATEGORIES } from '@/data/seedData';
+import {
+  NavMenuId,
+  SHOP_CATEGORY_GROUPS,
+  BEST_SELLING_ITEMS,
+  TRENDING_ITEMS,
+  BLOG_MENU_ITEMS,
+  ABOUT_MENU_ITEMS,
+  POLICY_MENU_ITEMS,
+  ShopCategoryGroup,
+} from '@/data/navigation';
 import logoImg from '@/app/assets/logo.png';
 import { formatCurrency } from '@/lib/utils';
 
-const PRIMARY_NAV_LINKS = [
-  { label: 'Smartphones', href: '/categories/smartphones' },
-  { label: 'Laptops & PCs', href: '/categories/laptops-computers' },
-  { label: 'Audio & Hi-Fi', href: '/categories/audio-entertainment' },
-  { label: 'Gaming Gear', href: '/categories/gaming-gear' },
-  { label: 'Cameras', href: '/categories/cameras-photography' },
-  { label: 'Smart Home', href: '/categories/smart-home' },
-];
-
 const QUICK_SEARCHES = [
-  'iPhone 16 Pro',
-  'MacBook Pro M3',
-  'Sony WH-1000XM5',
-  'PS5 Pro Console',
-  'Canon EOS R6',
-  'Sonos Era 300',
+  'Smart Thermostat',
+  'Smart Locks',
+  'Bluetooth Speakers',
+  'Laptops',
+  'Drones',
+  'Charging Pad',
 ];
 
 export default function Navbar() {
@@ -66,26 +77,33 @@ export default function Navbar() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
-  const [categoriesPinned, setCategoriesPinned] = useState(false);
+
+  const [activeMenu, setActiveMenu] = useState<NavMenuId | null>(null);
+  const [pinnedMenu, setPinnedMenu] = useState<NavMenuId | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileExpandedMenu, setMobileExpandedMenu] = useState<NavMenuId | null>('shop');
   const [isStuck, setIsStuck] = useState(false);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const megaMenuRef = useRef<HTMLDivElement>(null);
+  const primaryNavRef = useRef<HTMLElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const stickySentinelRef = useRef<HTMLDivElement>(null);
 
+  const closeAllDropdowns = useCallback(() => {
+    setShowSearchDropdown(false);
+    setActiveMenu(null);
+    setPinnedMenu(null);
+    setUserDropdownOpen(false);
+  }, []);
+
   // Close transient menus automatically on route navigation
   useEffect(() => {
-    setShowSearchDropdown(false);
-    setCategoriesOpen(false);
-    setCategoriesPinned(false);
-    setUserDropdownOpen(false);
+    closeAllDropdowns();
     setMobileMenuOpen(false);
-  }, [pathname]);
+  }, [pathname, closeAllDropdowns]);
 
   // IntersectionObserver fallback for stuck state (mirrors @container scroll-state(stuck: top))
   useEffect(() => {
@@ -102,66 +120,100 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  // Department icon styling with soft tonal wells
-  const getCategoryMeta = (slug: string) => {
-    switch (slug) {
+  // Icon & tonal badge helpers
+  const getShopGroupStyle = (iconKey: ShopCategoryGroup['iconKey']) => {
+    switch (iconKey) {
       case 'smartphones':
         return {
           icon: <Smartphone className="w-4 h-4 text-brand-600" aria-hidden="true" />,
-          well: 'bg-blue-50/90 border-blue-100/80 group-hover/item:bg-brand-600/10 group-hover/item:border-brand-200',
-          tagline: 'Flagship phones & foldables',
+          well: 'bg-blue-50 border-blue-100',
+          accent: 'text-brand-600',
         };
-      case 'laptops-computers':
+      case 'pc-laptops':
         return {
           icon: <Laptop className="w-4 h-4 text-indigo-600" aria-hidden="true" />,
-          well: 'bg-indigo-50/90 border-indigo-100/80 group-hover/item:bg-indigo-600/10 group-hover/item:border-indigo-200',
-          tagline: 'M3 workstations & ultrabooks',
+          well: 'bg-indigo-50 border-indigo-100',
+          accent: 'text-indigo-600',
         };
-      case 'audio-entertainment':
+      case 'home-improvement':
         return {
-          icon: <Headphones className="w-4 h-4 text-sky-600" aria-hidden="true" />,
-          well: 'bg-sky-50/90 border-sky-100/80 group-hover/item:bg-sky-600/10 group-hover/item:border-sky-200',
-          tagline: 'ANC headphones & spatial Hi-Fi',
-        };
-      case 'cameras-photography':
-        return {
-          icon: <Camera className="w-4 h-4 text-amber-600" aria-hidden="true" />,
-          well: 'bg-amber-50/90 border-amber-100/80 group-hover/item:bg-amber-600/10 group-hover/item:border-amber-200',
-          tagline: 'Full-frame mirrorless & lenses',
-        };
-      case 'gaming-gear':
-        return {
-          icon: <Gamepad2 className="w-4 h-4 text-rose-600" aria-hidden="true" />,
-          well: 'bg-rose-50/90 border-rose-100/80 group-hover/item:bg-rose-600/10 group-hover/item:border-rose-200',
-          tagline: 'Next-gen consoles & esports',
+          icon: <Lightbulb className="w-4 h-4 text-amber-600" aria-hidden="true" />,
+          well: 'bg-amber-50 border-amber-100',
+          accent: 'text-amber-600',
         };
       case 'smart-home':
         return {
           icon: <Home className="w-4 h-4 text-emerald-600" aria-hidden="true" />,
-          well: 'bg-emerald-50/90 border-emerald-100/80 group-hover/item:bg-emerald-600/10 group-hover/item:border-emerald-200',
-          tagline: 'Matter hubs, mesh Wi-Fi & IoT',
+          well: 'bg-emerald-50 border-emerald-100',
+          accent: 'text-emerald-600',
         };
-      case 'wearables':
+      case 'hobby-toys':
         return {
-          icon: <Watch className="w-4 h-4 text-cyan-600" aria-hidden="true" />,
-          well: 'bg-cyan-50/90 border-cyan-100/80 group-hover/item:bg-cyan-600/10 group-hover/item:border-cyan-200',
-          tagline: 'GPS watches & health rings',
+          icon: <Gamepad2 className="w-4 h-4 text-violet-600" aria-hidden="true" />,
+          well: 'bg-violet-50 border-violet-100',
+          accent: 'text-violet-600',
         };
-      default:
+      case 'outdoor-camping':
         return {
-          icon: <Zap className="w-4 h-4 text-lime-600" aria-hidden="true" />,
-          well: 'bg-lime-50/90 border-lime-200/70 group-hover/item:bg-lime-500/15 group-hover/item:border-lime-300',
-          tagline: 'GaN chargers, docks & cables',
+          icon: <Compass className="w-4 h-4 text-teal-600" aria-hidden="true" />,
+          well: 'bg-teal-50 border-teal-100',
+          accent: 'text-teal-600',
         };
     }
   };
 
-  const closeAllDropdowns = useCallback(() => {
-    setShowSearchDropdown(false);
-    setCategoriesOpen(false);
-    setCategoriesPinned(false);
-    setUserDropdownOpen(false);
-  }, []);
+  const getSearchCategoryMeta = (slug: string) => {
+    switch (slug) {
+      case 'smartphones':
+        return {
+          icon: <Smartphone className="w-4 h-4 text-brand-600" aria-hidden="true" />,
+          well: 'bg-blue-50 border-blue-100',
+          tagline: 'Flagship phones & charging gear',
+        };
+      case 'laptops-computers':
+        return {
+          icon: <Laptop className="w-4 h-4 text-indigo-600" aria-hidden="true" />,
+          well: 'bg-indigo-50 border-indigo-100',
+          tagline: 'Laptops, desktops & gaming',
+        };
+      case 'audio-entertainment':
+        return {
+          icon: <Headphones className="w-4 h-4 text-sky-600" aria-hidden="true" />,
+          well: 'bg-sky-50 border-sky-100',
+          tagline: 'Bluetooth speakers & headsets',
+        };
+      case 'cameras-photography':
+        return {
+          icon: <Camera className="w-4 h-4 text-amber-600" aria-hidden="true" />,
+          well: 'bg-amber-50 border-amber-100',
+          tagline: 'Cameras, drones & optics',
+        };
+      case 'gaming-gear':
+        return {
+          icon: <Gamepad2 className="w-4 h-4 text-rose-600" aria-hidden="true" />,
+          well: 'bg-rose-50 border-rose-100',
+          tagline: 'Consoles, mice & keyboards',
+        };
+      case 'smart-home':
+        return {
+          icon: <Home className="w-4 h-4 text-emerald-600" aria-hidden="true" />,
+          well: 'bg-emerald-50 border-emerald-100',
+          tagline: 'Locks, thermostats & assistants',
+        };
+      case 'wearables':
+        return {
+          icon: <Watch className="w-4 h-4 text-cyan-600" aria-hidden="true" />,
+          well: 'bg-cyan-50 border-cyan-100',
+          tagline: 'Smart watches & wellness',
+        };
+      default:
+        return {
+          icon: <Zap className="w-4 h-4 text-lime-600" aria-hidden="true" />,
+          well: 'bg-lime-50 border-lime-200',
+          tagline: 'Power stations & charging pads',
+        };
+    }
+  };
 
   // Global keyboard shortcuts (⌘K / Ctrl+K for search, Escape to dismiss all)
   useEffect(() => {
@@ -216,16 +268,16 @@ export default function Navbar() {
     };
   }, [searchQuery]);
 
-  // Unified click-outside handler for Search, Mega Menu, and User Menu
+  // Unified click-outside handler for Search, Primary Nav, and User Menu
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
       const target = event.target as Node;
       if (searchRef.current && !searchRef.current.contains(target)) {
         setShowSearchDropdown(false);
       }
-      if (megaMenuRef.current && !megaMenuRef.current.contains(target)) {
-        setCategoriesOpen(false);
-        setCategoriesPinned(false);
+      if (primaryNavRef.current && !primaryNavRef.current.contains(target)) {
+        setActiveMenu(null);
+        setPinnedMenu(null);
       }
       if (userMenuRef.current && !userMenuRef.current.contains(target)) {
         setUserDropdownOpen(false);
@@ -244,8 +296,8 @@ export default function Navbar() {
     }
   };
 
-  // Hover preview for desktop pointer (non-touch) + click-to-pin behavior
-  const handleMegaPointerEnter = (e: React.PointerEvent) => {
+  // Hover preview (non-touch) + click-to-pin behavior for desktop submenus
+  const handleMenuPointerEnter = (id: NavMenuId, e: React.PointerEvent) => {
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(hover: hover)').matches &&
@@ -253,37 +305,44 @@ export default function Navbar() {
     ) {
       setShowSearchDropdown(false);
       setUserDropdownOpen(false);
-      setCategoriesOpen(true);
+      setActiveMenu(id);
+      if (pinnedMenu && pinnedMenu !== id) {
+        setPinnedMenu(null);
+      }
     }
   };
 
-  const handleMegaPointerLeave = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'touch' && !categoriesPinned) {
-      setCategoriesOpen(false);
+  const handleMenuPointerLeave = (id: NavMenuId, e: React.PointerEvent) => {
+    if (e.pointerType !== 'touch' && pinnedMenu !== id) {
+      setActiveMenu((prev) => (prev === id ? null : prev));
     }
   };
 
-  const handleMegaTriggerClick = () => {
+  const handleMenuTriggerClick = (id: NavMenuId) => {
     setShowSearchDropdown(false);
     setUserDropdownOpen(false);
-    if (categoriesOpen && !categoriesPinned) {
-      // Pin open if already hover-previewed
-      setCategoriesPinned(true);
+    if (activeMenu === id && pinnedMenu !== id) {
+      // Pin open when already hover-previewed
+      setPinnedMenu(id);
       return;
     }
-    const next = !categoriesOpen;
-    setCategoriesOpen(next);
-    setCategoriesPinned(next);
+    if (activeMenu === id && pinnedMenu === id) {
+      setActiveMenu(null);
+      setPinnedMenu(null);
+      return;
+    }
+    setActiveMenu(id);
+    setPinnedMenu(id);
   };
 
-  const handleMegaFocusOut = (e: React.FocusEvent) => {
+  const handlePrimaryNavBlur = (e: React.FocusEvent) => {
     if (
       e.relatedTarget &&
-      megaMenuRef.current &&
-      !megaMenuRef.current.contains(e.relatedTarget as Node)
+      primaryNavRef.current &&
+      !primaryNavRef.current.contains(e.relatedTarget as Node)
     ) {
-      setCategoriesOpen(false);
-      setCategoriesPinned(false);
+      setActiveMenu(null);
+      setPinnedMenu(null);
     }
   };
 
@@ -297,6 +356,66 @@ export default function Navbar() {
     }
   };
 
+  const renderShopGroupColumn = (group: ShopCategoryGroup) => {
+    const style = getShopGroupStyle(group.iconKey);
+    return (
+      <div key={group.id} className="space-y-2.5">
+        <Link
+          href={group.href}
+          onClick={closeAllDropdowns}
+          className="group/heading flex items-center gap-2.5 pb-2 border-b border-slate-100"
+        >
+          <span
+            className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/heading:scale-105 ${style.well}`}
+          >
+            {style.icon}
+          </span>
+          <span className="text-xs font-extrabold text-[#081f4d] group-hover/heading:text-brand-600 transition-colors tracking-tight leading-snug">
+            {group.title}
+          </span>
+        </Link>
+
+        <ul className="space-y-0.5">
+          {group.items.map((item) => (
+            <li key={item.label}>
+              <Link
+                href={item.href}
+                onClick={closeAllDropdowns}
+                className="group/link flex items-center justify-between px-2 py-1.5 -mx-2 rounded-lg text-[12.5px] font-medium text-slate-600 hover:text-[#081f4d] hover:bg-slate-50 transition-all"
+              >
+                <span className="group-hover/link:translate-x-0.5 transition-transform">
+                  {item.label}
+                </span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover/link:opacity-100 group-hover/link:text-[#081f4d] transition-all shrink-0"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+
+  const shopGroupById = (id: string) =>
+    SHOP_CATEGORY_GROUPS.find((g) => g.id === id) as ShopCategoryGroup;
+
+  const isShopActive = pathname.startsWith('/products') || pathname.startsWith('/categories');
+  const isBlogActive = pathname.startsWith('/blog');
+  const isAboutActive = pathname === '/about' || pathname === '/contact';
+  const isPoliciesActive =
+    pathname === '/privacy' || pathname === '/terms' || pathname === '/shipping-returns';
+
+  const triggerClass = (isOpen: boolean, isRouteActive?: boolean) =>
+    `relative h-12 inline-flex items-center gap-1.5 px-3 text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#081f4d] rounded-lg ${
+      isOpen
+        ? 'text-[#081f4d] font-bold'
+        : isRouteActive
+        ? 'text-[#081f4d] font-bold'
+        : 'text-slate-600 hover:text-[#081f4d] font-semibold'
+    }`;
+
   return (
     <>
       {/* Skip to main content for keyboard & assistive-tech users */}
@@ -307,9 +426,8 @@ export default function Navbar() {
         Skip to main content
       </a>
 
-      {/* 1. Top Micro Utility Ribbon (scrolls away naturally to keep sticky bar sleek) */}
+      {/* 1. Top Micro Utility Ribbon */}
       <div className="relative bg-[#061128] text-slate-300 text-[11px] font-medium tracking-[0.01em] border-b border-white/[0.06]">
-        {/* Signature 2px brand gradient hairline echoing logo navy + smart lime + electric blue */}
         <div
           aria-hidden="true"
           className="h-[2px] w-full bg-gradient-to-r from-[#081f4d] via-[#6ec800] to-[#2563eb] opacity-90"
@@ -364,7 +482,11 @@ export default function Navbar() {
       </div>
 
       {/* Zero-height sentinel for IntersectionObserver stuck detection */}
-      <div ref={stickySentinelRef} aria-hidden="true" className="h-px w-full -mb-px pointer-events-none" />
+      <div
+        ref={stickySentinelRef}
+        aria-hidden="true"
+        className="h-px w-full -mb-px pointer-events-none"
+      />
 
       {/* 2. Sticky Glassmorphic Header */}
       <header className={`site-header-sticky w-full ${isStuck ? 'is-stuck' : ''}`}>
@@ -402,12 +524,12 @@ export default function Navbar() {
                       ref={searchInputRef}
                       type="search"
                       autoComplete="off"
-                      placeholder="Search iPhone 16 Pro, MacBook M3, Sony audio, cameras..."
+                      placeholder="Search smart home, phones, laptops, gaming, drones..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onFocus={() => {
-                        setCategoriesOpen(false);
-                        setCategoriesPinned(false);
+                        setActiveMenu(null);
+                        setPinnedMenu(null);
                         setUserDropdownOpen(false);
                         setShowSearchDropdown(true);
                       }}
@@ -457,7 +579,7 @@ export default function Navbar() {
                   >
                     {searchQuery.trim().length >= 2 ? (
                       <div>
-                        <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
                           <span className="uppercase tracking-wider text-[10px] font-bold text-slate-400">
                             Catalog Matches
                           </span>
@@ -487,7 +609,7 @@ export default function Navbar() {
                           </div>
                         ) : searchResults.length > 0 ? (
                           <>
-                            <div className="divide-y divide-slate-100/90 max-h-[380px] overflow-y-auto">
+                            <div className="divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
                               {searchResults.map((product) => {
                                 const hasSale =
                                   product.salePrice && product.salePrice < product.regularPrice;
@@ -504,7 +626,7 @@ export default function Navbar() {
                                     key={product._id}
                                     href={`/products/${product.slug}`}
                                     onClick={() => setShowSearchDropdown(false)}
-                                    className="flex items-center gap-3.5 px-4 py-3 hover:bg-slate-50/90 transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#081f4d]"
+                                    className="flex items-center gap-3.5 px-4 py-3 hover:bg-slate-50 transition-colors group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#081f4d]"
                                   >
                                     <div className="w-12 h-12 rounded-xl bg-slate-50 relative shrink-0 overflow-hidden border border-slate-200/70">
                                       {product.images?.[0]?.url && (
@@ -557,7 +679,7 @@ export default function Navbar() {
                               })}
                             </div>
 
-                            <div className="px-4 py-2.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between">
+                            <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
                               <button
                                 type="button"
                                 onClick={handleSearchSubmit}
@@ -579,7 +701,7 @@ export default function Navbar() {
                               No devices matched &ldquo;{searchQuery.trim()}&rdquo;
                             </p>
                             <p className="text-[11px] text-slate-400 mt-1">
-                              Try searching by brand (Apple, Sony, Canon) or product line.
+                              Try searching by category (Smart Locks, Drones, Laptops) or brand.
                             </p>
                           </div>
                         )}
@@ -603,7 +725,7 @@ export default function Navbar() {
                                     setShowSearchDropdown(false);
                                     router.push(`/products?search=${encodeURIComponent(term)}`);
                                   }}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-[#081f4d] hover:text-white text-slate-700 text-xs font-medium transition-colors active:scale-[0.97]"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-[#081f4d] hover:text-white text-slate-700 text-xs font-medium transition-colors active:scale-[0.97]"
                                 >
                                   <Search className="w-3 h-3 opacity-50" aria-hidden="true" />
                                   {term}
@@ -618,7 +740,7 @@ export default function Navbar() {
                             </span>
                             <div className="grid grid-cols-2 gap-1.5">
                               {INITIAL_CATEGORIES.slice(0, 4).map((c) => {
-                                const meta = getCategoryMeta(c.slug);
+                                const meta = getSearchCategoryMeta(c.slug);
                                 return (
                                   <Link
                                     key={c.slug}
@@ -626,9 +748,7 @@ export default function Navbar() {
                                     onClick={() => setShowSearchDropdown(false)}
                                     className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 text-slate-700 transition group/item"
                                   >
-                                    <div
-                                      className={`p-2 rounded-lg border transition-colors ${meta.well}`}
-                                    >
+                                    <div className={`p-2 rounded-lg border ${meta.well}`}>
                                       {meta.icon}
                                     </div>
                                     <div className="min-w-0">
@@ -646,7 +766,7 @@ export default function Navbar() {
                           </div>
                         </div>
 
-                        <div className="px-4 py-2 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                        <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
                           <span>Press ⌘K anywhere to search catalog</span>
                           <span>ESC to close</span>
                         </div>
@@ -662,11 +782,9 @@ export default function Navbar() {
                 <Link
                   href="/wishlist"
                   aria-label={
-                    wishlist.length > 0
-                      ? `Wishlist, ${wishlist.length} saved items`
-                      : 'Wishlist'
+                    wishlist.length > 0 ? `Wishlist, ${wishlist.length} saved items` : 'Wishlist'
                   }
-                  className="relative w-10 h-10 flex items-center justify-center rounded-full text-slate-700 hover:text-[#081f4d] hover:bg-slate-100/90 transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+                  className="relative w-10 h-10 flex items-center justify-center rounded-full text-slate-700 hover:text-[#081f4d] hover:bg-slate-100 transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
                 >
                   <Heart
                     aria-hidden="true"
@@ -685,19 +803,15 @@ export default function Navbar() {
                 </Link>
 
                 {/* User Account Pill / Popover */}
-                <div
-                  className="relative"
-                  ref={userMenuRef}
-                  onBlur={handleUserFocusOut}
-                >
+                <div className="relative" ref={userMenuRef} onBlur={handleUserFocusOut}>
                   {user ? (
                     <>
                       <button
                         type="button"
                         onClick={() => {
                           setShowSearchDropdown(false);
-                          setCategoriesOpen(false);
-                          setCategoriesPinned(false);
+                          setActiveMenu(null);
+                          setPinnedMenu(null);
                           setUserDropdownOpen((v) => !v);
                         }}
                         aria-expanded={userDropdownOpen}
@@ -744,7 +858,7 @@ export default function Navbar() {
                               <Link
                                 href="/admin"
                                 onClick={() => setUserDropdownOpen(false)}
-                                className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#081f4d] hover:bg-blue-50/80 font-bold transition-colors"
+                                className="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#081f4d] hover:bg-blue-50 font-bold transition-colors"
                               >
                                 <LayoutDashboard
                                   className="w-4 h-4 text-brand-600"
@@ -780,7 +894,7 @@ export default function Navbar() {
                                 setUserDropdownOpen(false);
                                 logout();
                               }}
-                              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-rose-600 hover:bg-rose-50/80 text-left font-bold transition-colors"
+                              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-rose-600 hover:bg-rose-50 text-left font-bold transition-colors"
                             >
                               <LogOut className="w-4 h-4" aria-hidden="true" />
                               <span>Sign Out</span>
@@ -849,246 +963,564 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* 3. Secondary Department Navigation Bar (Desktop) */}
+            {/* 3. Primary Navigation Bar (Desktop) */}
             <nav
+              ref={primaryNavRef}
               aria-label="Primary"
-              className="relative z-10 hidden md:flex items-center justify-between h-11 border-t border-slate-200/60"
+              onBlur={handlePrimaryNavBlur}
+              className="relative z-10 hidden md:flex items-center justify-between h-12 border-t border-slate-200/70"
             >
-              <div className="flex items-center gap-6 min-w-0">
-                {/* All Departments Mega Menu Trigger */}
-                <div
-                  ref={megaMenuRef}
-                  className="relative shrink-0"
-                  onPointerEnter={handleMegaPointerEnter}
-                  onPointerLeave={handleMegaPointerLeave}
-                  onBlur={handleMegaFocusOut}
+              <ul className="flex items-center gap-0.5 lg:gap-1.5">
+                {/* 1. HOME */}
+                <li>
+                  <Link
+                    href="/"
+                    aria-current={pathname === '/' ? 'page' : undefined}
+                    onMouseEnter={() => {
+                      if (!pinnedMenu) setActiveMenu(null);
+                    }}
+                    className={triggerClass(false, pathname === '/')}
+                  >
+                    <span>Home</span>
+                    {pathname === '/' && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-[#081f4d]"
+                      />
+                    )}
+                  </Link>
+                </li>
+
+                {/* 2. SHOP (Full-Width Multi-Column Mega Menu — anchored to <nav> container!) */}
+                <li
+                  className="static"
+                  onPointerEnter={(e) => handleMenuPointerEnter('shop', e)}
+                  onPointerLeave={(e) => handleMenuPointerLeave('shop', e)}
                 >
                   <button
                     type="button"
-                    onClick={handleMegaTriggerClick}
-                    aria-expanded={categoriesOpen}
-                    aria-controls="departments-mega-menu"
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
-                      categoriesOpen
-                        ? 'bg-[#081f4d] text-white shadow-sm'
-                        : 'bg-slate-100/90 text-slate-900 hover:bg-slate-200/75'
-                    }`}
+                    onClick={() => handleMenuTriggerClick('shop')}
+                    aria-expanded={activeMenu === 'shop'}
+                    aria-controls="nav-panel-shop"
+                    className={triggerClass(activeMenu === 'shop', isShopActive)}
                   >
-                    <Menu
-                      aria-hidden="true"
-                      className={`w-3.5 h-3.5 ${
-                        categoriesOpen ? 'text-[#8be31a]' : 'text-[#081f4d]'
-                      }`}
-                    />
-                    <span>All Departments</span>
+                    <span>Shop</span>
                     <ChevronDown
                       aria-hidden="true"
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        categoriesOpen ? 'rotate-180 text-white/80' : 'text-slate-500'
+                        activeMenu === 'shop' ? 'rotate-180 text-[#081f4d]' : 'text-slate-400'
                       }`}
                     />
+                    {(activeMenu === 'shop' || isShopActive) && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-[#081f4d]"
+                      />
+                    )}
                   </button>
 
-                  {/* Multi-Column Luxury Mega Menu */}
-                  {categoriesOpen && (
+                  {activeMenu === 'shop' && (
                     <div
-                      id="departments-mega-menu"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2.5 w-[780px] max-w-[calc(100dvw-3rem)] bg-white border border-slate-200/90 rounded-3xl shadow-[0_28px_70px_-14px_rgba(8,31,77,0.26),0_4px_16px_-2px_rgba(15,23,42,0.08)] p-6 z-50 grid grid-cols-12 gap-6"
+                      id="nav-panel-shop"
+                      className="nav-popover-enter nav-dropdown-bridge origin-top absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200/90 rounded-3xl shadow-[0_28px_70px_-14px_rgba(8,31,77,0.25),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
                     >
-                      {/* Left 7 Columns: Department Grid */}
-                      <div className="col-span-7 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between px-2 mb-3">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                              Curated Hardware Catalog
-                            </span>
-                            <span className="text-[10px] font-semibold text-slate-400 tabular-nums">
-                              {INITIAL_CATEGORIES.length} Departments
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {INITIAL_CATEGORIES.map((cat) => {
-                              const meta = getCategoryMeta(cat.slug);
-                              const isCurrent = pathname === `/categories/${cat.slug}`;
-                              return (
-                                <Link
-                                  key={cat.slug}
-                                  href={`/categories/${cat.slug}`}
-                                  aria-current={isCurrent ? 'page' : undefined}
-                                  onClick={() => {
-                                    setCategoriesOpen(false);
-                                    setCategoriesPinned(false);
-                                  }}
-                                  className={`flex items-center gap-3 p-2.5 rounded-xl transition-colors group/item focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#081f4d] ${
-                                    isCurrent
-                                      ? 'bg-blue-50/80 ring-1 ring-brand-200/70'
-                                      : 'hover:bg-slate-50/95'
-                                  }`}
-                                >
-                                  <div
-                                    className={`p-2 rounded-xl border transition-colors shrink-0 ${meta.well}`}
-                                  >
-                                    {meta.icon}
-                                  </div>
-                                  <div className="min-w-0 flex-1">
-                                    <span className="text-xs font-bold text-slate-800 group-hover/item:text-[#081f4d] block truncate transition-colors">
-                                      {cat.name}
-                                    </span>
-                                    <span className="text-[10px] text-slate-400 block truncate mt-0.5">
-                                      {meta.tagline}
-                                    </span>
-                                  </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
+                      <div className="p-6 lg:p-7 grid grid-cols-4 gap-6 lg:gap-7">
+                        {/* Column 1: Smart Phones & Accessories + Hobby & Toys */}
+                        <div className="space-y-6">
+                          {renderShopGroupColumn(shopGroupById('smart-phones-accessories'))}
+                          {renderShopGroupColumn(shopGroupById('hobby-toys'))}
                         </div>
 
-                        <div className="pt-3.5 mt-4 border-t border-slate-100 px-2 flex items-center justify-between">
-                          <Link
-                            href="/products"
-                            onClick={() => {
-                              setCategoriesOpen(false);
-                              setCategoriesPinned(false);
-                            }}
-                            className="text-xs font-bold text-[#081f4d] hover:text-brand-600 inline-flex items-center gap-1.5 group/all transition-colors"
-                          >
-                            <span>Browse Complete Catalog</span>
-                            <ArrowRight
+                        {/* Column 2: PC, Laptops Accessories */}
+                        <div>{renderShopGroupColumn(shopGroupById('pc-laptops-accessories'))}</div>
+
+                        {/* Column 3: Home Improvement + Outdoor & Camping */}
+                        <div className="space-y-6">
+                          {renderShopGroupColumn(shopGroupById('home-improvement'))}
+                          {renderShopGroupColumn(shopGroupById('outdoor-camping'))}
+                        </div>
+
+                        {/* Column 4: Smart Home + Signature Dark Spotlight Card */}
+                        <div className="flex flex-col justify-between gap-5">
+                          {renderShopGroupColumn(shopGroupById('smart-home'))}
+
+                          <div className="relative rounded-2xl bg-gradient-to-br from-[#06132e] via-[#0a1d44] to-[#081633] p-4 text-white overflow-hidden border border-white/10">
+                            <div
                               aria-hidden="true"
-                              className="w-3.5 h-3.5 group-hover/all:translate-x-0.5 transition-transform"
+                              className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-[#6ec800]/25 blur-2xl pointer-events-none"
                             />
-                          </Link>
-                          <Link
-                            href="/products?sort=rating"
-                            onClick={() => {
-                              setCategoriesOpen(false);
-                              setCategoriesPinned(false);
-                            }}
-                            className="text-[11px] font-semibold text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 transition-colors"
-                          >
-                            <Star
-                              aria-hidden="true"
-                              className="w-3 h-3 fill-amber-400 text-amber-400"
-                            />
-                            <span>Top Rated 4.8+</span>
-                          </Link>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider bg-[#6ec800]/15 text-[#98eb34] border border-[#6ec800]/30 relative z-10">
+                              <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
+                              CURATED DEALS
+                            </span>
+                            <p className="text-xs font-extrabold text-white mt-2 relative z-10 leading-snug">
+                              Upgrade Your Connected Home
+                            </p>
+                            <p className="text-[11px] text-slate-300 mt-1 relative z-10 leading-relaxed">
+                              Save on smart thermostats, locks &amp; flagship tech.
+                            </p>
+                            <Link
+                              href="/products"
+                              onClick={closeAllDropdowns}
+                              className="mt-3 relative z-10 w-full py-2 px-3 bg-white hover:bg-slate-100 text-[#081f4d] rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition"
+                            >
+                              <span>Shop Full Catalog</span>
+                              <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                            </Link>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Right 5 Columns: Editorial Flagship Spotlight */}
-                      <div className="col-span-5 bg-gradient-to-br from-[#06132e] via-[#0a1d44] to-[#081633] rounded-2xl p-5 text-white flex flex-col justify-between relative overflow-hidden border border-white/10">
-                        {/* Ambient accent glow */}
-                        <div
-                          aria-hidden="true"
-                          className="absolute -top-14 -right-14 w-44 h-44 rounded-full bg-[#6ec800]/20 blur-3xl pointer-events-none"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="absolute -bottom-16 -left-12 w-40 h-40 rounded-full bg-brand-500/25 blur-3xl pointer-events-none"
-                        />
-
-                        <div className="space-y-3 relative z-10">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider bg-[#6ec800]/15 text-[#98eb34] border border-[#6ec800]/30">
-                            <Sparkles className="w-3 h-3" aria-hidden="true" />
-                            FLAGSHIP DROP
+                      {/* Mega Menu Bottom Bar */}
+                      <div className="px-7 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <div className="flex items-center gap-5 text-slate-500 font-medium">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Truck className="w-3.5 h-3.5 text-[#6ec800]" aria-hidden="true" />
+                            Free Express Over $99
                           </span>
-                          <div>
-                            <h4 className="text-[15px] font-extrabold text-white leading-snug tracking-tight">
-                              iPhone 16 Pro Max
-                            </h4>
-                            <p className="text-[11px] font-medium text-blue-200/80 mt-0.5">
-                              Natural Titanium &middot; Unlocked
-                            </p>
-                          </div>
-                          <p className="text-[11px] text-slate-300/90 leading-relaxed">
-                            Aerospace Grade 5 Titanium &amp; A18 Pro silicon. Ships same-day via insured worldwide express.
-                          </p>
-                          <div className="flex flex-wrap gap-1.5 pt-0.5">
-                            <span className="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] font-semibold text-slate-200">
-                              A18 Pro
-                            </span>
-                            <span className="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] font-semibold text-slate-200">
-                              4K 120fps
-                            </span>
-                            <span className="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] font-semibold text-slate-200">
-                              2-Yr Warranty
-                            </span>
-                          </div>
+                          <span className="inline-flex items-center gap-1.5">
+                            <ShieldCheck
+                              className="w-3.5 h-3.5 text-[#6ec800]"
+                              aria-hidden="true"
+                            />
+                            2-Year Official Warranty
+                          </span>
                         </div>
-
-                        <div className="pt-5 relative z-10">
-                          <Link
-                            href="/products/iphone-16-pro-max-natural-titanium"
-                            onClick={() => {
-                              setCategoriesOpen(false);
-                              setCategoriesPinned(false);
-                            }}
-                            className="w-full py-2.5 px-3.5 bg-white hover:bg-slate-100 text-[#081f4d] rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-lg active:scale-[0.98]"
-                          >
-                            <span>Configure Device</span>
-                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                          </Link>
-                        </div>
+                        <Link
+                          href="/products"
+                          onClick={closeAllDropdowns}
+                          className="font-bold text-[#081f4d] hover:text-brand-600 inline-flex items-center gap-1 transition-colors"
+                        >
+                          <span>Explore All Departments</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </Link>
                       </div>
                     </div>
                   )}
-                </div>
+                </li>
 
-                {/* Primary Department Links List */}
-                <ul className="flex items-center gap-5 lg:gap-6 text-[12.5px] min-w-0">
-                  {PRIMARY_NAV_LINKS.map((item) => {
-                    const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                    return (
-                      <li key={item.href} className="shrink-0">
+                {/* 3. BEST SELLING */}
+                <li
+                  className="relative"
+                  onPointerEnter={(e) => handleMenuPointerEnter('best-selling', e)}
+                  onPointerLeave={(e) => handleMenuPointerLeave('best-selling', e)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleMenuTriggerClick('best-selling')}
+                    aria-expanded={activeMenu === 'best-selling'}
+                    aria-controls="nav-panel-best-selling"
+                    className={triggerClass(activeMenu === 'best-selling')}
+                  >
+                    <span>Best Selling</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        activeMenu === 'best-selling'
+                          ? 'rotate-180 text-[#081f4d]'
+                          : 'text-slate-400'
+                      }`}
+                    />
+                    {activeMenu === 'best-selling' && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-[#081f4d]"
+                      />
+                    )}
+                  </button>
+
+                  {activeMenu === 'best-selling' && (
+                    <div
+                      id="nav-panel-best-selling"
+                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-72 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                    >
+                      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
+                        <Star
+                          className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                          aria-hidden="true"
+                        />
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                          Customer Favorites
+                        </span>
+                      </div>
+
+                      <ul className="p-2 space-y-0.5">
+                        {BEST_SELLING_ITEMS.map((item, idx) => (
+                          <li key={item.label}>
+                            <Link
+                              href={item.href}
+                              onClick={closeAllDropdowns}
+                              className="group/item flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                            >
+                              <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0 text-amber-600">
+                                {idx === 0 ? (
+                                  <Cpu className="w-4 h-4" aria-hidden="true" />
+                                ) : idx === 1 ? (
+                                  <Home className="w-4 h-4" aria-hidden="true" />
+                                ) : (
+                                  <Zap className="w-4 h-4" aria-hidden="true" />
+                                )}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <span className="text-xs font-bold text-slate-900 group-hover/item:text-[#081f4d] block">
+                                  {item.label}
+                                </span>
+                                {item.description && (
+                                  <span className="text-[11px] text-slate-500 block mt-0.5">
+                                    {item.description}
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100">
                         <Link
-                          href={item.href}
-                          aria-current={isActive ? 'page' : undefined}
-                          className={`relative py-3 inline-flex items-center whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] rounded ${
-                            isActive
-                              ? 'text-[#081f4d] font-bold'
-                              : 'text-slate-600 hover:text-slate-950 font-medium'
-                          }`}
+                          href="/products?sort=rating"
+                          onClick={closeAllDropdowns}
+                          className="text-[11px] font-bold text-[#081f4d] hover:text-brand-600 inline-flex items-center gap-1 transition-colors"
                         >
-                          <span>{item.label}</span>
-                          {isActive && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute bottom-0 inset-x-0 h-[2.5px] rounded-full bg-[#081f4d]"
-                            />
-                          )}
+                          <span>View All Best Sellers</span>
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
                         </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+                      </div>
+                    </div>
+                  )}
+                </li>
 
-              {/* Right Highlights: Top Rated + Tech Journal */}
-              <div className="flex items-center gap-4 shrink-0 pl-4 border-l border-slate-200/80">
-                <Link
-                  href="/products?sort=rating"
-                  className="hidden xl:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#081f4d] transition-colors whitespace-nowrap py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+                {/* 4. TRENDING */}
+                <li
+                  className="relative"
+                  onPointerEnter={(e) => handleMenuPointerEnter('trending', e)}
+                  onPointerLeave={(e) => handleMenuPointerLeave('trending', e)}
                 >
-                  <Star
-                    aria-hidden="true"
-                    className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
-                  />
-                  <span>Top Rated</span>
-                </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleMenuTriggerClick('trending')}
+                    aria-expanded={activeMenu === 'trending'}
+                    aria-controls="nav-panel-trending"
+                    className={triggerClass(activeMenu === 'trending')}
+                  >
+                    <span>Trending</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        activeMenu === 'trending' ? 'rotate-180 text-[#081f4d]' : 'text-slate-400'
+                      }`}
+                    />
+                    {activeMenu === 'trending' && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-[#081f4d]"
+                      />
+                    )}
+                  </button>
 
-                <Link
-                  href="/blog"
-                  aria-current={pathname.startsWith('/blog') ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
-                    pathname.startsWith('/blog')
-                      ? 'bg-[#081f4d] text-white'
-                      : 'text-brand-600 bg-brand-50/75 hover:bg-brand-100/80 border border-brand-200/60'
-                  }`}
+                  {activeMenu === 'trending' && (
+                    <div
+                      id="nav-panel-trending"
+                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-72 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                    >
+                      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
+                        <Flame className="w-3.5 h-3.5 text-orange-500" aria-hidden="true" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                          Trending Now
+                        </span>
+                      </div>
+
+                      <ul className="p-2 space-y-0.5">
+                        {TRENDING_ITEMS.map((item, idx) => (
+                          <li key={item.label}>
+                            <Link
+                              href={item.href}
+                              onClick={closeAllDropdowns}
+                              className="group/item flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                            >
+                              <span
+                                className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${
+                                  idx === 3
+                                    ? 'bg-lime-50 border-lime-200 text-lime-700'
+                                    : 'bg-blue-50 border-blue-100 text-brand-600'
+                                }`}
+                              >
+                                {idx === 0 ? (
+                                  <Headphones className="w-4 h-4" aria-hidden="true" />
+                                ) : idx === 1 ? (
+                                  <Lock className="w-4 h-4" aria-hidden="true" />
+                                ) : idx === 2 ? (
+                                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                                ) : (
+                                  <Tag className="w-4 h-4" aria-hidden="true" />
+                                )}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-slate-900 group-hover/item:text-[#081f4d]">
+                                    {item.label}
+                                  </span>
+                                  {item.badge && (
+                                    <span
+                                      className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold tracking-wider ${
+                                        item.badge === 'SAVE'
+                                          ? 'bg-[#6ec800]/15 text-[#3d7300]'
+                                          : 'bg-[#081f4d]/10 text-[#081f4d]'
+                                      }`}
+                                    >
+                                      {item.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                {item.description && (
+                                  <span className="text-[11px] text-slate-500 block mt-0.5">
+                                    {item.description}
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+
+                {/* 5. BLOG */}
+                <li
+                  className="relative"
+                  onPointerEnter={(e) => handleMenuPointerEnter('blog', e)}
+                  onPointerLeave={(e) => handleMenuPointerLeave('blog', e)}
                 >
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Tech Journal</span>
+                  <button
+                    type="button"
+                    onClick={() => handleMenuTriggerClick('blog')}
+                    aria-expanded={activeMenu === 'blog'}
+                    aria-controls="nav-panel-blog"
+                    className={triggerClass(activeMenu === 'blog', isBlogActive)}
+                  >
+                    <span>Blog</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        activeMenu === 'blog' ? 'rotate-180 text-[#081f4d]' : 'text-slate-400'
+                      }`}
+                    />
+                    {(activeMenu === 'blog' || isBlogActive) && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-[#081f4d]"
+                      />
+                    )}
+                  </button>
+
+                  {activeMenu === 'blog' && (
+                    <div
+                      id="nav-panel-blog"
+                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-[430px] max-w-[calc(100dvw-2rem)] bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                    >
+                      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                          <BookOpen className="w-3.5 h-3.5 text-brand-600" aria-hidden="true" />
+                          Smart Home Guides &amp; Insights
+                        </span>
+                        <Link
+                          href="/blog"
+                          onClick={closeAllDropdowns}
+                          className="text-[11px] font-bold text-[#081f4d] hover:text-brand-600 inline-flex items-center gap-1"
+                        >
+                          <span>All Posts</span>
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        </Link>
+                      </div>
+
+                      <ul className="p-2 divide-y divide-slate-100">
+                        {BLOG_MENU_ITEMS.map((article, idx) => (
+                          <li key={article.href}>
+                            <Link
+                              href={article.href}
+                              onClick={closeAllDropdowns}
+                              className="group/post flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                            >
+                              <span className="w-6 h-6 rounded-md bg-[#081f4d]/5 text-[#081f4d] text-[10px] font-black tabular-nums flex items-center justify-center shrink-0 mt-0.5 group-hover/post:bg-[#081f4d] group-hover/post:text-white transition-colors">
+                                0{idx + 1}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <span className="text-xs font-semibold text-slate-800 group-hover/post:text-[#081f4d] leading-snug block">
+                                  {article.label}
+                                </span>
+                                <div className="flex items-center gap-2 mt-1 text-[10px] text-slate-400 font-medium">
+                                  <span className="text-brand-600 font-semibold">
+                                    {article.tag}
+                                  </span>
+                                  <span>&bull;</span>
+                                  <span>{article.readTime}</span>
+                                </div>
+                              </div>
+                              <ChevronRight
+                                aria-hidden="true"
+                                className="w-3.5 h-3.5 text-slate-300 group-hover/post:text-[#081f4d] group-hover/post:translate-x-0.5 transition-all shrink-0 mt-1"
+                              />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+
+                {/* 6. ABOUT US */}
+                <li
+                  className="relative"
+                  onPointerEnter={(e) => handleMenuPointerEnter('about', e)}
+                  onPointerLeave={(e) => handleMenuPointerLeave('about', e)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleMenuTriggerClick('about')}
+                    aria-expanded={activeMenu === 'about'}
+                    aria-controls="nav-panel-about"
+                    className={triggerClass(activeMenu === 'about', isAboutActive)}
+                  >
+                    <span>About Us</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        activeMenu === 'about' ? 'rotate-180 text-[#081f4d]' : 'text-slate-400'
+                      }`}
+                    />
+                    {(activeMenu === 'about' || isAboutActive) && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-[#081f4d]"
+                      />
+                    )}
+                  </button>
+
+                  {activeMenu === 'about' && (
+                    <div
+                      id="nav-panel-about"
+                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                    >
+                      <ul className="p-2 space-y-0.5">
+                        {ABOUT_MENU_ITEMS.map((item, idx) => (
+                          <li key={item.label}>
+                            <Link
+                              href={item.href}
+                              onClick={closeAllDropdowns}
+                              className="group/item flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                            >
+                              <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/70 flex items-center justify-center shrink-0 text-[#081f4d]">
+                                {idx === 0 ? (
+                                  <Info className="w-4 h-4" aria-hidden="true" />
+                                ) : (
+                                  <Mail className="w-4 h-4" aria-hidden="true" />
+                                )}
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-xs font-bold text-slate-900 group-hover/item:text-[#081f4d] block">
+                                  {item.label}
+                                </span>
+                                {item.description && (
+                                  <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
+                                    {item.description}
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+
+                {/* 7. OUR POLICIES */}
+                <li
+                  className="relative"
+                  onPointerEnter={(e) => handleMenuPointerEnter('policies', e)}
+                  onPointerLeave={(e) => handleMenuPointerLeave('policies', e)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleMenuTriggerClick('policies')}
+                    aria-expanded={activeMenu === 'policies'}
+                    aria-controls="nav-panel-policies"
+                    className={triggerClass(activeMenu === 'policies', isPoliciesActive)}
+                  >
+                    <span>Our Policies</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        activeMenu === 'policies' ? 'rotate-180 text-[#081f4d]' : 'text-slate-400'
+                      }`}
+                    />
+                    {(activeMenu === 'policies' || isPoliciesActive) && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 inset-x-3 h-[2.5px] rounded-full bg-[#081f4d]"
+                      />
+                    )}
+                  </button>
+
+                  {activeMenu === 'policies' && (
+                    <div
+                      id="nav-panel-policies"
+                      className="nav-popover-enter nav-dropdown-bridge origin-top-right absolute top-full right-0 mt-2 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                    >
+                      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#6ec800]" aria-hidden="true" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                          Store Policies
+                        </span>
+                      </div>
+
+                      <ul className="p-2 space-y-0.5">
+                        {POLICY_MENU_ITEMS.map((item, idx) => (
+                          <li key={item.label}>
+                            <Link
+                              href={item.href}
+                              onClick={closeAllDropdowns}
+                              className="group/item flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                            >
+                              <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/70 flex items-center justify-center shrink-0 text-[#081f4d]">
+                                {idx === 0 ? (
+                                  <Lock className="w-4 h-4" aria-hidden="true" />
+                                ) : idx === 1 ? (
+                                  <FileText className="w-4 h-4" aria-hidden="true" />
+                                ) : idx === 2 ? (
+                                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                                ) : (
+                                  <Truck className="w-4 h-4" aria-hidden="true" />
+                                )}
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-xs font-bold text-slate-900 group-hover/item:text-[#081f4d] block">
+                                  {item.label}
+                                </span>
+                                {item.description && (
+                                  <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
+                                    {item.description}
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+              </ul>
+
+              {/* Right Highlight Pill */}
+              <div className="hidden lg:flex items-center gap-3 shrink-0">
+                <Link
+                  href="/products?sort=price-asc"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#6ec800]/15 text-[#2f5c00] hover:bg-[#6ec800]/25 border border-[#6ec800]/30 transition-colors"
+                >
+                  <Tag className="w-3.5 h-3.5 text-[#4d8f00]" aria-hidden="true" />
+                  <span>On Sale</span>
                 </Link>
               </div>
             </nav>
@@ -1106,7 +1538,7 @@ export default function Navbar() {
             <nav
               id="mobile-nav-drawer"
               aria-label="Mobile"
-              className="nav-popover-enter origin-top md:hidden relative z-40 border-t border-slate-200/90 bg-white px-4 pt-4 pb-6 space-y-5 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.24)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
+              className="nav-popover-enter origin-top md:hidden relative z-40 border-t border-slate-200/90 bg-white px-4 pt-4 pb-6 space-y-4 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.24)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
             >
               {/* Mobile Search */}
               <form onSubmit={handleSearchSubmit} role="search" className="relative">
@@ -1120,90 +1552,279 @@ export default function Navbar() {
                 <input
                   id="mobile-product-search"
                   type="search"
-                  placeholder="Search flagship devices, laptops, audio..."
+                  placeholder="Search smart home, phones, laptops..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-11 pl-10 pr-4 bg-slate-100/90 border border-slate-200/80 rounded-full text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#081f4d] focus:ring-4 focus:ring-[#081f4d]/10 [&::-webkit-search-cancel-button]:hidden"
+                  className="w-full h-11 pl-10 pr-4 bg-slate-100 border border-slate-200/80 rounded-full text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#081f4d] focus:ring-4 focus:ring-[#081f4d]/10 [&::-webkit-search-cancel-button]:hidden"
                 />
               </form>
 
-              {/* Departments Grid */}
-              <div>
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1 mb-2.5">
-                  Shop by Department
+              {/* Mobile Accordion Menu matching Desktop Hierarchy */}
+              <div className="divide-y divide-slate-100">
+                {/* Home */}
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={pathname === '/' ? 'page' : undefined}
+                  className={`flex items-center justify-between py-3 px-2 text-sm font-bold ${
+                    pathname === '/' ? 'text-[#081f4d]' : 'text-slate-800'
+                  }`}
+                >
+                  <span>Home</span>
+                  <ChevronRight className="w-4 h-4 text-slate-300" aria-hidden="true" />
+                </Link>
+
+                {/* Shop Accordion */}
+                <div className="py-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpandedMenu(mobileExpandedMenu === 'shop' ? null : 'shop')
+                    }
+                    aria-expanded={mobileExpandedMenu === 'shop'}
+                    className="w-full flex items-center justify-between py-2.5 px-2 text-sm font-bold text-slate-900"
+                  >
+                    <span>Shop</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        mobileExpandedMenu === 'shop' ? 'rotate-180 text-[#081f4d]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileExpandedMenu === 'shop' && (
+                    <div className="px-2 pb-3 space-y-4">
+                      {SHOP_CATEGORY_GROUPS.map((group) => {
+                        const style = getShopGroupStyle(group.iconKey);
+                        return (
+                          <div key={group.id} className="space-y-1.5">
+                            <Link
+                              href={group.href}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="flex items-center gap-2 text-xs font-extrabold text-[#081f4d]"
+                            >
+                              <span
+                                className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${style.well}`}
+                              >
+                                {style.icon}
+                              </span>
+                              <span>{group.title}</span>
+                            </Link>
+                            <div className="grid grid-cols-2 gap-1 pl-8">
+                              {group.items.map((item) => (
+                                <Link
+                                  key={item.label}
+                                  href={item.href}
+                                  onClick={() => setMobileMenuOpen(false)}
+                                  className="py-1.5 text-xs font-medium text-slate-600 hover:text-[#081f4d] truncate"
+                                >
+                                  {item.label}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {INITIAL_CATEGORIES.map((cat) => {
-                    const meta = getCategoryMeta(cat.slug);
-                    const isCurrent = pathname === `/categories/${cat.slug}`;
-                    return (
-                      <Link
-                        key={cat.slug}
-                        href={`/categories/${cat.slug}`}
-                        aria-current={isCurrent ? 'page' : undefined}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs font-semibold transition group/item ${
-                          isCurrent
-                            ? 'bg-blue-50 border-brand-200 text-[#081f4d]'
-                            : 'bg-slate-50/90 border-slate-200/60 text-slate-800 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className={`p-1.5 rounded-lg border shrink-0 ${meta.well}`}>
-                          {meta.icon}
-                        </div>
-                        <span className="truncate">{cat.name}</span>
-                      </Link>
-                    );
-                  })}
+
+                {/* Best Selling Accordion */}
+                <div className="py-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpandedMenu(
+                        mobileExpandedMenu === 'best-selling' ? null : 'best-selling'
+                      )
+                    }
+                    aria-expanded={mobileExpandedMenu === 'best-selling'}
+                    className="w-full flex items-center justify-between py-2.5 px-2 text-sm font-bold text-slate-900"
+                  >
+                    <span>Best Selling</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        mobileExpandedMenu === 'best-selling' ? 'rotate-180 text-[#081f4d]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileExpandedMenu === 'best-selling' && (
+                    <ul className="px-2 pb-2.5 space-y-1">
+                      {BEST_SELLING_ITEMS.map((item) => (
+                        <li key={item.label}>
+                          <Link
+                            href={item.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block py-2 px-3 rounded-lg text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100"
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Trending Accordion */}
+                <div className="py-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpandedMenu(mobileExpandedMenu === 'trending' ? null : 'trending')
+                    }
+                    aria-expanded={mobileExpandedMenu === 'trending'}
+                    className="w-full flex items-center justify-between py-2.5 px-2 text-sm font-bold text-slate-900"
+                  >
+                    <span>Trending</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        mobileExpandedMenu === 'trending' ? 'rotate-180 text-[#081f4d]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileExpandedMenu === 'trending' && (
+                    <ul className="px-2 pb-2.5 space-y-1">
+                      {TRENDING_ITEMS.map((item) => (
+                        <li key={item.label}>
+                          <Link
+                            href={item.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center justify-between py-2 px-3 rounded-lg text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100"
+                          >
+                            <span>{item.label}</span>
+                            {item.badge && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[#6ec800]/20 text-[#2f5c00]">
+                                {item.badge}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Blog Accordion */}
+                <div className="py-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpandedMenu(mobileExpandedMenu === 'blog' ? null : 'blog')
+                    }
+                    aria-expanded={mobileExpandedMenu === 'blog'}
+                    className="w-full flex items-center justify-between py-2.5 px-2 text-sm font-bold text-slate-900"
+                  >
+                    <span>Blog</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        mobileExpandedMenu === 'blog' ? 'rotate-180 text-[#081f4d]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileExpandedMenu === 'blog' && (
+                    <ul className="px-2 pb-2.5 space-y-1.5">
+                      {BLOG_MENU_ITEMS.map((article) => (
+                        <li key={article.href}>
+                          <Link
+                            href={article.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block py-2 px-3 rounded-lg text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 leading-snug"
+                          >
+                            {article.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* About Us Accordion */}
+                <div className="py-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpandedMenu(mobileExpandedMenu === 'about' ? null : 'about')
+                    }
+                    aria-expanded={mobileExpandedMenu === 'about'}
+                    className="w-full flex items-center justify-between py-2.5 px-2 text-sm font-bold text-slate-900"
+                  >
+                    <span>About Us</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        mobileExpandedMenu === 'about' ? 'rotate-180 text-[#081f4d]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileExpandedMenu === 'about' && (
+                    <ul className="px-2 pb-2.5 space-y-1">
+                      {ABOUT_MENU_ITEMS.map((item) => (
+                        <li key={item.label}>
+                          <Link
+                            href={item.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block py-2 px-3 rounded-lg text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100"
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Our Policies Accordion */}
+                <div className="py-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpandedMenu(mobileExpandedMenu === 'policies' ? null : 'policies')
+                    }
+                    aria-expanded={mobileExpandedMenu === 'policies'}
+                    className="w-full flex items-center justify-between py-2.5 px-2 text-sm font-bold text-slate-900"
+                  >
+                    <span>Our Policies</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        mobileExpandedMenu === 'policies' ? 'rotate-180 text-[#081f4d]' : ''
+                      }`}
+                    />
+                  </button>
+                  {mobileExpandedMenu === 'policies' && (
+                    <ul className="px-2 pb-2.5 space-y-1">
+                      {POLICY_MENU_ITEMS.map((item) => (
+                        <li key={item.label}>
+                          <Link
+                            href={item.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="block py-2 px-3 rounded-lg text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100"
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
 
-              {/* Quick Links */}
-              <div className="border-t border-slate-100 pt-3.5 space-y-1">
+              {isAdmin && (
                 <Link
-                  href="/products"
+                  href="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-900 hover:bg-slate-50"
+                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-[#081f4d] bg-blue-50 border border-blue-100"
                 >
-                  <span>Browse Complete Catalog</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/blog"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-brand-600 hover:bg-brand-50/70"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                    Tech Journal &amp; Lab Reviews
+                  <span className="inline-flex items-center gap-2">
+                    <LayoutDashboard className="w-4 h-4 text-brand-600" aria-hidden="true" />
+                    Admin Control Portal
                   </span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
-                <Link
-                  href="/track-order"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Truck className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                    Track Active Shipment
-                  </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
-                </Link>
-                {isAdmin && (
-                  <Link
-                    href="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-[#081f4d] bg-blue-50 border border-blue-100"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <LayoutDashboard className="w-4 h-4 text-brand-600" aria-hidden="true" />
-                      Admin Control Portal
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
-                )}
-              </div>
+              )}
 
               {/* Mobile Utility Footer */}
               <div className="pt-3 border-t border-slate-100 flex flex-col gap-2 text-[11px] text-slate-500 px-1">
