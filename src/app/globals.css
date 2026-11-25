@@ -200,6 +200,42 @@ body {
   }
 }
 
+/* Single-row scrollable filter tablist + forced-colors-safe selected tab indicator */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.bs-tab {
+  position: relative;
+}
+
+.bs-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: 0;
+  border-block-end: 2.5px solid var(--brand-lime);
+  border-radius: 9999px;
+}
+
+@media (forced-colors: active) {
+  .bs-tab[aria-selected="true"]::after {
+    border-block-end: 3px solid Highlight;
+  }
+}
+
+/* Always keep card quick-actions reachable on touch/no-hover devices */
+@media (hover: none) {
+  .card-hover-reveal {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
