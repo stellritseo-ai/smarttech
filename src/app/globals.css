@@ -172,6 +172,34 @@ body {
   }
 }
 
+/* Semantic Stretched-Link Card Pattern (style card on link hover/focus-visible) */
+.collection-card {
+  position: relative;
+}
+
+.collection-card a.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.collection-card a.card-link:focus-visible {
+  outline: none;
+}
+
+.collection-card:has(a.card-link:focus-visible) {
+  outline: 2.5px solid var(--brand-navy);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .collection-card:has(a.card-link:focus-visible) {
+    outline: 2.5px solid CanvasText;
+    outline-offset: 3px;
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
