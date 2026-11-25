@@ -3,327 +3,242 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BatteryCharging,
-  Cpu,
-  ShieldCheck,
-  Sparkles,
-  Zap,
-} from 'lucide-react';
-import promoSilverImg from '@/app/assets/promo-macbook-silver.jpg';
-import { formatCurrency } from '@/lib/utils';
+import { ArrowRight, ChevronRight, ShieldCheck } from 'lucide-react';
+import promoWorkstationImg from '@/app/assets/promo-workstation.jpg';
 
-interface ConfigTier {
-  id: 'm3-pro' | 'm3-max-36' | 'm3-max-64';
-  label: string;
-  chip: string;
-  memory: string;
-  storage: string;
-  bandwidth: string;
-  price: number;
-  regularPrice: number;
-  renderBar: string;
-  aiBar: string;
-  renderSpeed: string;
-  aiSpeed: string;
+interface FeatureHighlight {
+  id: 'silicon' | 'display' | 'battery' | 'connectivity';
+  tabLabel: string;
+  eyebrow: string;
+  headline: string;
+  detail: string;
+  metric: string;
+  metricCaption: string;
 }
 
-const CONFIG_TIERS: ConfigTier[] = [
+const HIGHLIGHTS: FeatureHighlight[] = [
   {
-    id: 'm3-pro',
-    label: 'M3 Pro · 18GB',
-    chip: '12-Core CPU · 18-Core GPU',
-    memory: '18GB Unified',
-    storage: '512GB SSD',
-    bandwidth: '150 GB/s',
-    price: 2499,
-    regularPrice: 2699,
-    renderBar: 'w-[72%]',
-    aiBar: 'w-[66%]',
-    renderSpeed: '2.1× faster',
-    aiSpeed: '1.8× faster',
+    id: 'silicon',
+    tabLabel: 'M3 Max Silicon',
+    eyebrow: '3-Nanometer Architecture',
+    headline: 'Up to 16-core CPU & 40-core GPU with hardware-accelerated ray tracing.',
+    detail:
+      'Render complex 3D scenes, edit multi-stream 8K ProRes timelines, and run local AI models with up to 400GB/s unified memory bandwidth.',
+    metric: '400 GB/s',
+    metricCaption: 'Unified Memory Bandwidth',
   },
   {
-    id: 'm3-max-36',
-    label: 'M3 Max · 36GB',
-    chip: '14-Core CPU · 30-Core GPU',
-    memory: '36GB Unified',
-    storage: '1TB SSD',
-    bandwidth: '300 GB/s',
-    price: 3499,
-    regularPrice: 3799,
-    renderBar: 'w-[88%]',
-    aiBar: 'w-[84%]',
-    renderSpeed: '3.2× faster',
-    aiSpeed: '2.6× faster',
+    id: 'display',
+    tabLabel: 'Liquid Retina XDR',
+    eyebrow: 'Extreme Dynamic Range',
+    headline: '16.2-inch Mini-LED panel with ProMotion adaptive 120Hz refresh.',
+    detail:
+      'Factory calibrated P3 wide color with 1,000 nits sustained HDR brightness, 1,600 nits peak, and true obsidian blacks at a 1,000,000:1 contrast ratio.',
+    metric: '1,600 nits',
+    metricCaption: 'Peak HDR Brightness',
   },
   {
-    id: 'm3-max-64',
-    label: 'M3 Max · 64GB',
-    chip: '16-Core CPU · 40-Core GPU',
-    memory: '64GB Unified',
-    storage: '2TB SSD',
-    bandwidth: '400 GB/s',
-    price: 4299,
-    regularPrice: 4699,
-    renderBar: 'w-[100%]',
-    aiBar: 'w-[96%]',
-    renderSpeed: '4.0× faster',
-    aiSpeed: '3.4× faster',
+    id: 'battery',
+    tabLabel: '22-Hr Battery',
+    eyebrow: 'Pro Power Efficiency',
+    headline: 'Unplugged studio performance that outlasts long-haul flights.',
+    detail:
+      'Delivers identical sustained throughput whether plugged in or on battery, with 140W MagSafe 3 fast charging reaching 50% in 30 minutes.',
+    metric: '22 Hours',
+    metricCaption: 'Video Playback Endurance',
+  },
+  {
+    id: 'connectivity',
+    tabLabel: 'Studio I/O',
+    eyebrow: 'Pro Connectivity',
+    headline: 'Three Thunderbolt 4 ports, HDMI 8K, SDXC slot, and Wi-Fi 6E.',
+    detail:
+      'Drive up to four external high-resolution studio monitors simultaneously with zero dongles and studio-grade six-speaker spatial audio.',
+    metric: '4× Displays',
+    metricCaption: 'Simultaneous External Support',
   },
 ];
 
+const SPEC_LEDGER = [
+  { value: '16-Core', label: 'Apple M3 Max CPU' },
+  { value: '1,600 nits', label: 'Peak XDR Brightness' },
+  { value: '22 Hours', label: 'All-Day Pro Battery' },
+  { value: '2-Year', label: 'Official Hardware Warranty' },
+];
+
 export default function PromoBannerSection() {
-  const [selectedId, setSelectedId] = useState<ConfigTier['id']>('m3-max-36');
-  const activeTier = CONFIG_TIERS.find((t) => t.id === selectedId) || CONFIG_TIERS[1];
-  const savings = activeTier.regularPrice - activeTier.price;
+  const [activeId, setActiveId] = useState<FeatureHighlight['id']>('silicon');
+  const activeHighlight = HIGHLIGHTS.find((h) => h.id === activeId) || HIGHLIGHTS[0];
 
   return (
     <section
-      aria-labelledby="promo-bento-heading"
-      className="py-20 sm:py-24 bg-slate-50/90 border-y border-slate-200/80"
+      aria-labelledby="promo-keynote-heading"
+      className="relative w-full overflow-hidden bg-[#030814] text-white py-20 sm:py-24 lg:py-28"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Monograph Header + Interactive Tier Selector */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-9 sm:mb-11">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/90 shadow-sm">
-              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#6ec800]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#081f4d]">
-                Creator Workstation Spotlight
-              </span>
-            </div>
+      {/* Subtle Top & Bottom Architectural Hairlines */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+      />
 
-            <h2
-              id="promo-bento-heading"
-              className="text-3xl sm:text-4xl lg:text-[44px] font-black text-slate-950 tracking-[-0.03em] leading-[1.06] text-balance"
-            >
-              MacBook Pro 16&Prime;{' '}
-              <span className="text-slate-400 font-bold">Engineered for Zero Compromise.</span>
-            </h2>
+      {/* Ambient Overhead Studio Spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(37,99,235,0.22),rgba(110,200,0,0.06)_50%,transparent_75%)] blur-2xl"
+      />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* 1. Centered Monumental Keynote Header */}
+        <div className="text-center max-w-3xl mx-auto space-y-5">
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-md">
+            <span
+              aria-hidden="true"
+              className="w-1.5 h-1.5 rounded-full bg-[#7be000] shadow-[0_0_8px_#7be000]"
+            />
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-200">
+              Smart Tech Studio &middot; Creator Flagship
+            </span>
           </div>
 
-          {/* Interactive Spec Tier Switcher */}
-          <div
-            role="group"
-            aria-label="Choose workstation configuration"
-            className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm self-start lg:self-end"
+          <h2
+            id="promo-keynote-heading"
+            className="text-4xl sm:text-5xl lg:text-[58px] font-black tracking-[-0.035em] leading-[1.03] text-white text-balance"
           >
-            {CONFIG_TIERS.map((tier) => {
-              const isSelected = tier.id === selectedId;
-              return (
-                <button
-                  key={tier.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedId(tier.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
-                    isSelected
-                      ? 'bg-[#081f4d] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80'
-                  }`}
-                >
-                  {tier.label}
-                </button>
-              );
-            })}
+            MacBook Pro M3 Max.
+            <span className="block mt-1 bg-gradient-to-r from-slate-200 via-white to-[#98eb34] bg-clip-text text-transparent">
+              Mind-Blowing. Head-Turning.
+            </span>
+          </h2>
+
+          <p className="text-sm sm:text-base lg:text-[17px] text-slate-400 max-w-2xl mx-auto leading-relaxed text-pretty">
+            Built for creators who push silicon to its limits — featuring Liquid Retina XDR,
+            whisper-quiet thermals, and full 2-year official coverage.
+          </p>
+
+          {/* Clean Centered Action Pair */}
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+            <Link
+              href="/products/macbook-pro-16-m3-max-space-black"
+              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-[#8be31a] text-[#081f4d] text-xs sm:text-sm font-extrabold tracking-tight shadow-[0_18px_42px_-12px_rgba(255,255,255,0.35)] transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <span>Buy Now &middot; $3,499</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
+              />
+            </Link>
+
+            <Link
+              href="/categories/laptops-computers"
+              className="group inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-slate-200 hover:text-[#98eb34] transition-colors py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-full px-2"
+            >
+              <span>Explore All Laptops</span>
+              <ChevronRight
+                aria-hidden="true"
+                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
+              />
+            </Link>
           </div>
         </div>
 
-        {/* 12-Column Architectural Bento Mosaic */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-          {/* Left 7 Columns: Bright Sculptural Silver Hardware Stage */}
-          <div className="lg:col-span-7 group relative rounded-[28px] overflow-hidden bg-[#dfe4ea] border border-slate-200/90 shadow-[0_20px_50px_-20px_rgba(8,31,77,0.16)] min-h-[400px] sm:min-h-[460px] flex flex-col justify-between">
-            {/* Full-Bleed Minimalist Studio Hardware Photograph */}
+        {/* 2. Widescreen Floating Cinema Hardware Stage */}
+        <div className="mt-12 sm:mt-14 relative">
+          <div className="relative aspect-[16/10] sm:aspect-[21/9] w-full rounded-[28px] overflow-hidden border border-white/[0.1] bg-[#040a18] shadow-[0_40px_100px_-24px_rgba(0,0,0,0.85)]">
             <Image
-              src={promoSilverImg}
-              alt="Minimalist silver aluminum MacBook Pro photographed on a clean studio backdrop"
+              src={promoWorkstationImg}
+              alt="MacBook Pro M3 Max illuminated with Liquid Retina XDR light in a dark studio"
               fill
               loading="lazy"
               placeholder="blur"
-              sizes="(max-width: 1024px) 100vw, 58vw"
-              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035] select-none"
+              sizes="(max-width: 1280px) 100vw, 1152px"
+              className="object-cover object-center select-none scale-[1.02]"
             />
 
-            {/* Soft Edge Scrims Keeping the Bright Aluminum Center Crisp */}
+            {/* Soft Studio Vignette Blending Edges Smoothly Into Obsidian Canvas */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-slate-950/15 via-transparent to-[#061128]/90 pointer-events-none"
+              className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(3,8,20,0.82)_100%)] pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#030814] via-[#030814]/55 to-transparent pointer-events-none"
             />
 
-            {/* Top Floating Spec Chips */}
-            <div className="relative z-10 p-5 sm:p-7 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-white text-[11px] font-extrabold text-[#081f4d] shadow-sm">
-                <Cpu className="w-3.5 h-3.5 text-brand-600" aria-hidden="true" />
-                <span>{activeTier.chip}</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#081f4d]/90 backdrop-blur-md text-[11px] font-bold text-white shadow-sm tabular-nums">
-                <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#7be000]" />
-                Save {formatCurrency(savings)} Today
-              </span>
+            {/* Bottom-Left Subtle Authenticity Pill */}
+            <div className="hidden sm:flex absolute bottom-5 left-6 z-10 items-center gap-2 text-[11px] font-semibold text-slate-300">
+              <ShieldCheck className="w-4 h-4 text-[#7be000]" aria-hidden="true" />
+              <span>Factory Sealed &middot; Same-Day Insured Air Dispatch</span>
             </div>
 
-            {/* Bottom Floating Glass Purchase Dock */}
-            <div className="relative z-10 p-5 sm:p-7 pt-0">
-              <div className="rounded-2xl bg-[#061128]/85 backdrop-blur-xl border border-white/15 p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xl">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-300">
-                    <span>{activeTier.memory}</span>
-                    <span aria-hidden="true" className="text-slate-500">
-                      &bull;
-                    </span>
-                    <span>{activeTier.storage}</span>
-                    <span aria-hidden="true" className="text-slate-500">
-                      &bull;
-                    </span>
-                    <span className="text-[#98eb34] tabular-nums">{activeTier.bandwidth}</span>
-                  </div>
-
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight tabular-nums text-white">
-                      {formatCurrency(activeTier.price)}
-                    </span>
-                    <span className="text-xs sm:text-sm text-slate-400 line-through tabular-nums">
-                      {formatCurrency(activeTier.regularPrice)}
-                    </span>
-                  </div>
-                </div>
-
-                <Link
-                  href="/products/macbook-pro-16-m3-max-space-black"
-                  className="group/cta inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#8be31a] text-[#081f4d] text-xs sm:text-sm font-extrabold tracking-tight shadow-lg transition-all duration-150 active:scale-[0.98] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <span>Configure &amp; Order</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="w-4 h-4 transition-transform duration-150 group-hover/cta:translate-x-0.5"
-                  />
-                </Link>
-              </div>
+            {/* Bottom-Right Live Metric Readout */}
+            <div className="absolute bottom-4 right-4 sm:bottom-5 sm:right-6 z-10 text-right">
+              <p className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight leading-none">
+                {activeHighlight.metric}
+              </p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#98eb34] mt-1">
+                {activeHighlight.metricCaption}
+              </p>
             </div>
           </div>
 
-          {/* Right 5 Columns: Asymmetric Precision Telemetry & Value Bento Stack */}
-          <div className="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
-            {/* Top Bento Tile: Midnight-Navy Silicon Telemetry Card */}
-            <div className="relative flex-1 rounded-[28px] bg-[#061128] text-white p-6 sm:p-7 border border-white/10 shadow-[0_24px_54px_-18px_rgba(8,31,77,0.45)] overflow-hidden flex flex-col justify-between gap-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-brand-500/20 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-[#6ec800]/15 blur-3xl"
-              />
-
-              <div className="relative z-10 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#98eb34]">
-                    <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                    Liquid Retina XDR &middot; 120Hz
-                  </span>
-                  <span className="text-[11px] font-mono text-slate-400 tabular-nums">
-                    1,600 nits peak
-                  </span>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-snug text-balance">
-                  Studio-Grade Performance. Whisper-Quiet Acoustics.
-                </h3>
-
-                <p className="text-xs sm:text-[13px] text-slate-300/90 leading-relaxed text-pretty">
-                  Edit multi-cam 8K ProRes streams, compile massive codebases, and run local LLMs
-                  with unified memory architecture.
-                </p>
-              </div>
-
-              {/* Dynamic Benchmark Bars responding to Active Configuration */}
-              <div className="relative z-10 space-y-3.5 pt-2 border-t border-white/10">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-semibold text-slate-300">8K Video &amp; 3D Render</span>
-                    <span className="font-extrabold text-[#98eb34] tabular-nums">
-                      {activeTier.renderSpeed}
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full bg-gradient-to-r from-brand-500 via-sky-400 to-[#7be000] transition-all duration-500 ease-out ${activeTier.renderBar}`}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-semibold text-slate-300">Local AI &amp; ML Inference</span>
-                    <span className="font-extrabold text-white tabular-nums">
-                      {activeTier.aiSpeed}
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full bg-gradient-to-r from-white/70 to-brand-400 transition-all duration-500 ease-out ${activeTier.aiBar}`}
-                    />
-                  </div>
-                </div>
-              </div>
+          {/* 3. Minimalist Interactive Spec Focus Bar (Below Stage — Zero Clutter) */}
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            {/* Spec Chapter Selector Pills */}
+            <div
+              role="group"
+              aria-label="Inspect MacBook Pro highlights"
+              className="lg:col-span-5 flex flex-wrap gap-2"
+            >
+              {HIGHLIGHTS.map((item) => {
+                const isSelected = item.id === activeId;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setActiveId(item.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      isSelected
+                        ? 'bg-white text-[#081f4d] shadow-md'
+                        : 'bg-white/[0.05] text-slate-300 border border-white/[0.1] hover:bg-white/[0.1] hover:text-white'
+                    }`}
+                  >
+                    {item.tabLabel}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Bottom Split: 2 Sculptural Stat & Action Mini-Cards */}
-            <div className="grid grid-cols-2 gap-4 sm:gap-5">
-              {/* Mini Card 1: Pure White Typographic Battery Tile */}
-              <div className="rounded-[24px] bg-white border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between gap-4">
-                <div className="flex items-center justify-between">
-                  <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/70 flex items-center justify-center text-[#081f4d]">
-                    <BatteryCharging className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Endurance
-                  </span>
-                </div>
-
-                <div>
-                  <p className="text-3xl sm:text-4xl font-black text-[#081f4d] tracking-tight tabular-nums leading-none">
-                    22<span className="text-lg font-extrabold text-slate-400 ml-0.5">hrs</span>
-                  </p>
-                  <p className="text-xs font-bold text-slate-900 mt-2">All-Day Pro Battery</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                    140W USB-C fast charge to 50% in 30 min.
-                  </p>
-                </div>
-              </div>
-
-              {/* Mini Card 2: Smart-Lime Accented Warranty + Catalog Link */}
-              <Link
-                href="/categories/laptops-computers"
-                className="group/tile rounded-[24px] bg-gradient-to-br from-[#f4fde8] via-white to-white border border-[#6ec800]/35 hover:border-[#6ec800] p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-9 h-9 rounded-xl bg-[#6ec800]/15 border border-[#6ec800]/30 flex items-center justify-center text-[#3a6e00]">
-                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <span className="w-8 h-8 rounded-full bg-[#081f4d] text-white group-hover/tile:bg-[#6ec800] group-hover/tile:text-[#081f4d] flex items-center justify-center transition-colors">
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                </div>
-
-                <div>
-                  <p className="text-3xl sm:text-4xl font-black text-[#081f4d] tracking-tight tabular-nums leading-none">
-                    2<span className="text-lg font-extrabold text-[#4d8f00] ml-0.5">-Yr</span>
-                  </p>
-                  <p className="text-xs font-bold text-slate-900 mt-2">Official Warranty</p>
-                  <p className="text-[11px] text-slate-600 mt-0.5 leading-snug inline-flex items-center gap-1">
-                    <Zap className="w-3 h-3 text-[#4d8f00] shrink-0" aria-hidden="true" />
-                    <span>All Creator Laptops</span>
-                  </p>
-                </div>
-              </Link>
+            {/* Clean Editorial Readout */}
+            <div key={activeHighlight.id} className="lg:col-span-7 hero-content-enter space-y-2">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#98eb34] block">
+                {activeHighlight.eyebrow}
+              </span>
+              <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-snug text-balance">
+                {activeHighlight.headline}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed text-pretty">
+                {activeHighlight.detail}
+              </p>
             </div>
           </div>
         </div>
+
+        {/* 4. Pure Swiss Hairline Spec Ledger (No Box Clutter) */}
+        <dl className="mt-14 pt-10 border-t border-white/[0.09] grid grid-cols-2 lg:grid-cols-4 gap-y-8 sm:divide-x divide-white/[0.08]">
+          {SPEC_LEDGER.map((item) => (
+            <div key={item.label} className="sm:px-6 first:sm:pl-0 last:sm:pr-0">
+              <dd className="text-2xl sm:text-3xl font-black text-white tabular-nums tracking-tight">
+                {item.value}
+              </dd>
+              <dt className="text-xs text-slate-400 font-medium mt-1">{item.label}</dt>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
