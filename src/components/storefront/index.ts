@@ -1,6 +1,7 @@
 // Barrel export for modular landing page storefront sections
 export { default as HeroBanner } from './HeroBanner';
 export { default as HeroSection } from './HeroSection';
+export { default as ShopByCategorySection } from './ShopByCategorySection';
 export { default as CollectionsSection } from './CollectionsSection';
 export { default as BestSellersSection } from './BestSellersSection';
 export { default as PromoBannerSection } from './PromoBannerSection';

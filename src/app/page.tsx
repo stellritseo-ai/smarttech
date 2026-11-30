@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   HeroSection,
+  ShopByCategorySection,
   CollectionsSection,
   BestSellersSection,
   PromoBannerSection,
@@ -59,7 +60,10 @@ export default async function HomePage() {
       {/* 1. Full-Width Flagship Hero Section */}
       <HeroSection />
 
-      {/* 2. Shop by Technology Collections / Departments */}
+      {/* 2. Quick-Scroll Shop By Categories Strip */}
+      <ShopByCategorySection />
+
+      {/* 3. Shop by Technology Collections / Departments */}
       <CollectionsSection />
 
       {/* 3. Best Sellers & Customer Favorites */}
