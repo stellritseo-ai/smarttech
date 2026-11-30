@@ -1,114 +1,174 @@
 'use client';
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 
+type CategoryGroup = 'all' | 'mobile-pc' | 'gaming' | 'home-smart' | 'outdoor-drones';
+
 interface QuickCategoryItem {
   id: string;
   label: string;
+  subtitle: string;
+  group: Exclude<CategoryGroup, 'all'>;
   href: string;
   image: string;
   alt: string;
 }
 
+const GROUP_FILTERS: { id: CategoryGroup; label: string }[] = [
+  { id: 'all', label: 'All (16)' },
+  { id: 'mobile-pc', label: 'Mobile & PC' },
+  { id: 'gaming', label: 'Gaming' },
+  { id: 'home-smart', label: 'Home & Smart' },
+  { id: 'outdoor-drones', label: 'Travel & Drones' },
+];
+
 const SHOP_BY_CATEGORIES: QuickCategoryItem[] = [
   {
-    id: 'led-lamps-lights',
-    label: 'LED Lamps & Lights',
-    href: '/products?search=LED+Lamps',
-    image:
-      'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=640&q=85',
-    alt: 'Modern architectural LED lamps and ambient lighting',
-  },
-  {
-    id: 'indoor-gardening',
-    label: 'Indoor Gardening',
-    href: '/products?search=Indoor+Gardening',
-    image:
-      'https://images.unsplash.com/photo-1463320726281-696a485928c7?auto=format&fit=crop&w=640&q=85',
-    alt: 'Lush indoor smart gardening plants in bright interior',
-  },
-  {
-    id: 'kitchen-gadgets',
-    label: 'Kitchen Gadgets',
-    href: '/products?search=Kitchen+Gadgets',
-    image:
-      'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=640&q=85',
-    alt: 'Modern minimalist smart kitchen and countertop gadgets',
-  },
-  {
-    id: 'smart-tv',
-    label: 'Smart TVs',
-    href: '/products?category=smart-home&search=Smart+TVs',
-    image:
-      'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=640&q=85',
-    alt: 'Ultra-thin 4K Smart TV display in modern living room',
-  },
-  {
-    id: 'smart-assistants',
-    label: 'Smart Assistants',
-    href: '/products?category=smart-home&search=Smart+Assistants',
-    image:
-      'https://images.unsplash.com/photo-1543512214-318c7553f230?auto=format&fit=crop&w=640&q=85',
-    alt: 'Smart voice assistant speaker with illuminated light ring',
-  },
-  {
-    id: 'smart-locks',
-    label: 'Smart Locks',
-    href: '/products?category=smart-home&search=Smart+Locks',
-    image:
-      'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=640&q=85',
-    alt: 'Keyless biometric smart door lock controlled via smartphone',
-  },
-  {
-    id: 'travel-accessories',
-    label: 'Travel Accessories',
-    href: '/products?search=Travel+Outdoor+Gadgets',
-    image:
-      'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=640&q=85',
-    alt: 'Outdoor camping and travel gear at sunrise',
-  },
-  {
-    id: 'drones',
-    label: 'Drones',
-    href: '/products?search=Drones',
-    image:
-      'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=640&q=85',
-    alt: '4K aerial camera quadcopter drone hovering in flight',
-  },
-  {
-    id: 'smart-thermostats',
-    label: 'Smart Thermostats',
-    href: '/products?category=smart-home&search=Smart+Thermostats',
-    image:
-      'https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=640&q=85',
-    alt: 'Smart home climate control and connected thermostat hardware',
-  },
-  {
-    id: 'bluetooth-speakers',
-    label: 'Bluetooth Speakers',
-    href: '/products?category=audio-entertainment&search=Bluetooth+Speakers',
-    image:
-      'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=640&q=85',
-    alt: 'Portable high-fidelity wireless Bluetooth speaker',
+    id: 'smart-phones',
+    label: 'Smart Phones',
+    subtitle: 'Flagship Mobile',
+    group: 'mobile-pc',
+    href: '/products?category=smartphones&search=Smart+Phones',
+    image: '/assets/categories/smart-phones.jpg',
+    alt: 'Modern flagship smartphone on studio desk',
   },
   {
     id: 'smart-watches',
     label: 'Smart Watches',
+    subtitle: 'Wearable Tech',
+    group: 'mobile-pc',
     href: '/products?category=wearables&search=Smart+Watches',
-    image:
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=640&q=85',
-    alt: 'Minimalist GPS fitness smartwatch',
+    image: '/assets/categories/smart-watches.jpg',
+    alt: 'Smartwatch with vibrant illuminated display',
   },
   {
-    id: 'power-station',
-    label: 'Power Station',
-    href: '/products?search=Power+Station',
-    image:
-      'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=640&q=85',
-    alt: 'Portable high-capacity power station and fast charging gear',
+    id: 'tablets',
+    label: 'Tablets',
+    subtitle: 'Touch & Stylus',
+    group: 'mobile-pc',
+    href: '/products?search=Tablets',
+    image: '/assets/categories/tablets.jpg',
+    alt: 'Pro tablet with digital stylus on dark slate surface',
+  },
+  {
+    id: 'charging-accessories',
+    label: 'Charging Accessories',
+    subtitle: 'Fast GaN Power',
+    group: 'mobile-pc',
+    href: '/products?category=accessories&search=Charging+Accessories',
+    image: '/assets/categories/charging-accessories.jpg',
+    alt: 'Sleek portable fast-charging power bank accessory',
+  },
+  {
+    id: 'laptops',
+    label: 'Laptops',
+    subtitle: 'Ultra-Portable',
+    group: 'mobile-pc',
+    href: '/products?category=laptops-computers&search=Laptops',
+    image: '/assets/categories/laptops.jpg',
+    alt: 'Minimalist aluminum laptop on clean wooden workspace',
+  },
+  {
+    id: 'desktop-computers',
+    label: 'Desktop Computers',
+    subtitle: 'Pro Workstations',
+    group: 'mobile-pc',
+    href: '/products?category=laptops-computers&search=Desktop+Computers',
+    image: '/assets/categories/desktop-computers.jpg',
+    alt: 'All-in-one desktop computer workstation with ambient lighting',
+  },
+  {
+    id: 'gaming-consoles',
+    label: 'Gaming Consoles',
+    subtitle: 'Next-Gen Play',
+    group: 'gaming',
+    href: '/products?category=gaming-gear&search=Gaming+Consoles',
+    image: '/assets/categories/gaming-consoles.jpg',
+    alt: 'Next-generation white and black gaming console',
+  },
+  {
+    id: 'gaming-furniture',
+    label: 'Gaming Furniture',
+    subtitle: 'Battlestations',
+    group: 'gaming',
+    href: '/products?category=gaming-gear&search=Gaming+Furniture',
+    image: '/assets/categories/gaming-furniture.jpg',
+    alt: 'Ergonomic esports gaming desk and chair setup',
+  },
+  {
+    id: 'led-lamps-lights',
+    label: 'LED Lamps & Lights',
+    subtitle: 'Ambient Glow',
+    group: 'home-smart',
+    href: '/products?search=LED+Lamps',
+    image: '/assets/categories/led-lamps-lights.jpg',
+    alt: 'Minimalist modern LED pendant lamp casting warm light',
+  },
+  {
+    id: 'indoor-gardening',
+    label: 'Indoor Gardening',
+    subtitle: 'Smart Planters',
+    group: 'home-smart',
+    href: '/products?search=Indoor+Gardening',
+    image: '/assets/categories/indoor-gardening.jpg',
+    alt: 'Potted indoor succulent in minimalist ceramic planter',
+  },
+  {
+    id: 'kitchen-gadgets',
+    label: 'Kitchen Gadgets',
+    subtitle: 'Modern Culinary',
+    group: 'home-smart',
+    href: '/products?search=Kitchen+Gadgets',
+    image: '/assets/categories/kitchen-gadgets.jpg',
+    alt: 'Modern kitchen counter with stainless steel cookware and smart appliances',
+  },
+  {
+    id: 'smart-tv',
+    label: 'Smart Tv',
+    subtitle: '4K & Ambient',
+    group: 'home-smart',
+    href: '/products?category=smart-home&search=Smart+TVs',
+    image: '/assets/categories/smart-tv.jpg',
+    alt: 'Smart TV displaying streaming apps with subtle rear LED backlight',
+  },
+  {
+    id: 'smart-assistants',
+    label: 'Smart Assistants',
+    subtitle: 'Voice Control',
+    group: 'home-smart',
+    href: '/products?category=smart-home&search=Smart+Assistants',
+    image: '/assets/categories/smart-assistants.jpg',
+    alt: 'Fabric-wrapped smart voice assistant speaker',
+  },
+  {
+    id: 'smart-locks',
+    label: 'Smart Locks',
+    subtitle: 'Keyless Entry',
+    group: 'home-smart',
+    href: '/products?category=smart-home&search=Smart+Locks',
+    image: '/assets/categories/smart-locks.jpg',
+    alt: 'Modern smart door lock operated with mobile app',
+  },
+  {
+    id: 'travel-accessories',
+    label: 'Travel Accessories',
+    subtitle: 'Outdoor Gear',
+    group: 'outdoor-drones',
+    href: '/products?search=Travel+Outdoor+Gadgets',
+    image: '/assets/categories/travel-accessories.jpg',
+    alt: 'Outdoor adventure camping tent overlooking sunlit forest',
+  },
+  {
+    id: 'drones',
+    label: 'Drones',
+    subtitle: '4K Aerial',
+    group: 'outdoor-drones',
+    href: '/products?search=Drones',
+    image: '/assets/categories/drones.jpg',
+    alt: 'White 4K aerial camera quadcopter drone hovering in twilight',
   },
 ];
 
@@ -117,17 +177,33 @@ export default function ShopByCategorySection() {
   const prevBtnRef = useRef<HTMLButtonElement>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
 
+  const [activeGroup, setActiveGroup] = useState<CategoryGroup>('all');
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  const visibleCategories = useMemo(() => {
+    if (activeGroup === 'all') return SHOP_BY_CATEGORIES;
+    return SHOP_BY_CATEGORIES.filter((c) => c.group === activeGroup);
+  }, [activeGroup]);
 
   const syncScrollState = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const left = el.scrollLeft > 4;
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
-    setCanScrollLeft(left);
-    setCanScrollRight(right);
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
+    setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollLeft / maxScroll)) : 1);
   }, []);
+
+  // Reset scroll to start cleanly whenever the group filter switches
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollTo({ left: 0, behavior: 'auto' });
+    const id = requestAnimationFrame(syncScrollState);
+    return () => cancelAnimationFrame(id);
+  }, [activeGroup, syncScrollState]);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -150,12 +226,12 @@ export default function ShopByCategorySection() {
     };
   }, [syncScrollState]);
 
-  // Redirect keyboard focus cleanly if Prev/Next disables while focused
+  // Redirect focus cleanly if a scroll control disables while focused
   useEffect(() => {
-    if (!canScrollLeft && document.activeElement === prevBtnRef.current) {
+    if (!canScrollLeft && document.activeElement === prevBtnRef.current && canScrollRight) {
       nextBtnRef.current?.focus();
     }
-    if (!canScrollRight && document.activeElement === nextBtnRef.current) {
+    if (!canScrollRight && document.activeElement === nextBtnRef.current && canScrollLeft) {
       prevBtnRef.current?.focus();
     }
   }, [canScrollLeft, canScrollRight]);
@@ -163,55 +239,96 @@ export default function ShopByCategorySection() {
   const scrollByCards = (direction: 'prev' | 'next') => {
     const el = scrollerRef.current;
     if (!el) return;
-    const step = Math.max(240, Math.floor(el.clientWidth * 0.72));
+    const step = Math.max(260, Math.floor(el.clientWidth * 0.72));
     el.scrollBy({ left: direction === 'next' ? step : -step });
   };
+
+  const showProgressBar = canScrollLeft || canScrollRight;
 
   return (
     <section
       aria-labelledby="shop-by-categories-heading"
-      className="relative w-full overflow-hidden border-b border-white/10 py-9 sm:py-11 bg-[linear-gradient(112deg,#7bc237_0%,#61ae2d_26%,#23472d_56%,#0c1726_82%,#070e1c_100%)]"
+      className="relative w-full overflow-hidden border-b border-white/10 py-10 sm:py-12 bg-[linear-gradient(112deg,#7bc237_0%,#5ca929_23%,#1a3a2b_52%,#09152b_80%,#050b18_100%)]"
     >
-      {/* Subtle Architectural Sheen & Depth */}
+      {/* Dimensional Top Highlight & Subtle Ambient Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.08] via-transparent to-black/25"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.08] via-transparent to-black/30"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/4 w-[520px] h-[220px] rounded-full bg-[#b8ff5c]/20 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-[18%] w-[540px] h-[220px] rounded-full bg-[#b8ff5c]/20 blur-3xl"
       />
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Row */}
-        <div className="flex items-center justify-between gap-4 mb-5 sm:mb-6">
-          <div className="flex items-center gap-3">
-            <h2
-              id="shop-by-categories-heading"
-              className="text-xl sm:text-2xl font-black tracking-[-0.025em] text-[#05101f]"
+        {/* Editorial Header + Quick Group Pills + View All */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-wrap items-center justify-between lg:justify-start gap-3">
+            <div className="flex items-center gap-3">
+              <h2
+                id="shop-by-categories-heading"
+                className="text-xl sm:text-2xl lg:text-[26px] font-black tracking-[-0.025em] text-[#05101f]"
+              >
+                Shop By Categories
+              </h2>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#05101f]/10 border border-[#05101f]/15 text-[10px] font-extrabold uppercase tracking-wider text-[#05101f] tabular-nums">
+                {visibleCategories.length} Items
+              </span>
+            </div>
+
+            {/* Mobile View All Link */}
+            <Link
+              href="/products"
+              className="lg:hidden group inline-flex items-center gap-1 text-xs font-bold text-white hover:text-[#b8ff5c] transition-colors py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Shop By Categories
-            </h2>
-            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#05101f]/10 border border-[#05101f]/15 text-[10px] font-extrabold uppercase tracking-wider text-[#05101f] tabular-nums">
-              {SHOP_BY_CATEGORIES.length} Curated
-            </span>
+              <span className="underline decoration-white/60 underline-offset-4">View all</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
-          <Link
-            href="/products"
-            className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white hover:text-[#b8ff5c] transition-colors py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
-            <span className="underline decoration-white/60 underline-offset-4 group-hover:decoration-[#b8ff5c]">
-              View all
-            </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </Link>
+          {/* Right Cluster: Quick Group Pills + Desktop View All */}
+          <div className="flex items-center justify-between lg:justify-end gap-4">
+            <div
+              role="group"
+              aria-label="Filter category strip"
+              className="no-scrollbar flex flex-nowrap items-center gap-1 p-1 rounded-full bg-[#050e20]/35 backdrop-blur-md border border-white/15 overflow-x-auto max-w-full"
+            >
+              {GROUP_FILTERS.map((group) => {
+                const isSelected = activeGroup === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setActiveGroup(group.id)}
+                    className={`flex-none px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      isSelected
+                        ? 'bg-white text-[#081f4d] shadow-sm'
+                        : 'text-white/85 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {group.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <Link
+              href="/products"
+              className="hidden lg:inline-flex group items-center gap-1.5 text-sm font-bold text-white hover:text-[#b8ff5c] transition-colors py-1 rounded shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <span className="underline decoration-white/60 underline-offset-4 group-hover:decoration-[#b8ff5c]">
+                View all
+              </span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </Link>
+          </div>
         </div>
 
-        {/* Horizontal Carousel Wrapper */}
+        {/* Horizontal Carousel Track + Floating Controls */}
         <div className="relative">
           {/* Left Floating Circular Control */}
           <button
@@ -220,7 +337,7 @@ export default function ShopByCategorySection() {
             onClick={() => scrollByCards('prev')}
             disabled={!canScrollLeft}
             aria-label="Scroll categories left"
-            className={`absolute left-1 sm:left-2 top-[41%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#081f4d] border border-white shadow-[0_10px_28px_rgba(4,11,27,0.42)] flex items-center justify-center touch-manipulation transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
+            className={`absolute left-1 sm:left-2 top-[40%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#081f4d] border border-white shadow-[0_12px_28px_rgba(4,11,27,0.45)] flex items-center justify-center touch-manipulation transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
               canScrollLeft
                 ? 'opacity-100 scale-100'
                 : 'opacity-0 scale-90 pointer-events-none'
@@ -236,7 +353,7 @@ export default function ShopByCategorySection() {
             onClick={() => scrollByCards('next')}
             disabled={!canScrollRight}
             aria-label="Scroll categories right"
-            className={`absolute right-1 sm:right-2 top-[41%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#081f4d] border border-white shadow-[0_10px_28px_rgba(4,11,27,0.42)] flex items-center justify-center touch-manipulation transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
+            className={`absolute right-1 sm:right-2 top-[40%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#081f4d] border border-white shadow-[0_12px_28px_rgba(4,11,27,0.45)] flex items-center justify-center touch-manipulation transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
               canScrollRight
                 ? 'opacity-100 scale-100'
                 : 'opacity-0 scale-90 pointer-events-none'
@@ -245,34 +362,46 @@ export default function ShopByCategorySection() {
             <ChevronRight className="w-5 h-5 stroke-[2.25]" aria-hidden="true" />
           </button>
 
-          {/* Native Horizontal Scroll-Snap Track with Gradient Edge-Fade Mask */}
+          {/* Native Scroll-Snap Track with Transparent Edge-Fade Mask */}
           <div
             ref={scrollerRef}
-            className={`category-strip-scroller no-scrollbar flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-proximity overscroll-x-contain py-2 px-0.5 ${
+            className={`category-strip-scroller no-scrollbar flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-proximity overscroll-x-contain py-2.5 px-0.5 ${
               canScrollLeft ? 'more-start' : ''
             } ${canScrollRight ? 'more-end' : ''}`}
           >
-            {SHOP_BY_CATEGORIES.map((category) => (
+            {visibleCategories.map((category, idx) => (
               <Link
                 key={category.id}
                 href={category.href}
-                className="group snap-start flex-none w-[152px] sm:w-[168px] lg:w-[178px] flex flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-2xl"
+                className="group snap-start flex-none w-[158px] sm:w-[174px] lg:w-[186px] flex flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-2xl"
               >
-                {/* Signature Crisp White-Framed Landscape Tile */}
-                <div className="relative p-1.5 rounded-2xl bg-white shadow-[0_14px_30px_-10px_rgba(4,11,27,0.45)] ring-1 ring-white/70 group-hover:ring-[#b8ff5c] group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_40px_-10px_rgba(4,11,27,0.62)] transition-all duration-300 ease-out">
-                  <div className="relative aspect-[4/3] w-full rounded-[11px] overflow-hidden bg-slate-100">
+                {/* Signature Crisp White-Framed Studio Tile */}
+                <div className="relative p-1.5 rounded-[18px] bg-white shadow-[0_14px_32px_-12px_rgba(4,11,27,0.48)] ring-1 ring-white/75 group-hover:ring-[#b8ff5c] group-hover:-translate-y-1.5 group-hover:shadow-[0_24px_46px_-12px_rgba(4,11,27,0.68)] transition-all duration-300 ease-out">
+                  <div className="relative aspect-[4/3] w-full rounded-[12px] overflow-hidden bg-slate-100">
                     <Image
                       src={category.image}
                       alt={category.alt}
                       fill
                       loading="lazy"
-                      sizes="180px"
+                      sizes="190px"
                       className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.09] select-none"
                     />
+
+                    {/* Subtle Hover Scrim */}
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#050e22]/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      className="absolute inset-0 bg-gradient-to-t from-[#050e22]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                     />
+
+                    {/* Subtle Hover Index Chip */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#050e22]/70 backdrop-blur-md text-[9px] font-mono font-bold text-white/95 tabular-nums opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+
+                    {/* Hover Corner Action Pill */}
                     <span
                       aria-hidden="true"
                       className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/95 text-[#081f4d] shadow-md flex items-center justify-center opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200"
@@ -282,14 +411,33 @@ export default function ShopByCategorySection() {
                   </div>
                 </div>
 
-                {/* Crisp Centered Category Label */}
-                <span className="mt-2.5 text-center text-xs sm:text-[13px] font-bold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)] group-hover:text-[#d8ff99] transition-colors truncate px-1">
-                  {category.label}
-                </span>
+                {/* Centered Title + Micro Subtitle */}
+                <div className="mt-2.5 text-center px-1">
+                  <span className="block text-[12.5px] sm:text-[13px] font-bold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] group-hover:text-[#dcffa6] transition-colors truncate">
+                    {category.label}
+                  </span>
+                  <span className="block text-[10px] font-medium text-white/70 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] truncate mt-0.5">
+                    {category.subtitle}
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
         </div>
+
+        {/* Live Scroll Progress Rail (shown whenever strip overflows horizontally) */}
+        {showProgressBar && (
+          <div className="mt-4 flex items-center justify-center gap-3" aria-hidden="true">
+            <div className="relative h-1 w-36 sm:w-48 rounded-full bg-white/15 overflow-hidden">
+              <div
+                className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-gradient-to-r from-[#98eb34] to-white transition-transform duration-150 ease-out"
+                style={{
+                  transform: `translateX(${scrollProgress * 200}%)`,
+                }}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
