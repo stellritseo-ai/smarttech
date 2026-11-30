@@ -283,7 +283,7 @@ export default function GamingComputerSection({ products }: GamingComputerSectio
       <article
         key={isClone ? `${product._id}-clone` : product._id}
         aria-hidden={isClone ? true : undefined}
-        className="group relative flex-none w-[calc((100cqi-16px)/1.25)] sm:w-[calc((100cqi-16px)/2)] md:w-[calc((100cqi-32px)/3)] lg:w-[calc((100cqi-48px)/4)] min-w-[210px] bg-white rounded-2xl border border-slate-200/85 hover:border-[#081f4d]/25 shadow-[0_6px_22px_-12px_rgba(8,31,77,0.10)] hover:shadow-[0_22px_44px_-14px_rgba(8,31,77,0.20)] hover:-translate-y-1 transition-all duration-300 p-4 flex flex-col justify-between"
+        className="group relative flex-none w-[calc((100cqi-12px)/1.3)] sm:w-[calc((100cqi-16px)/2)] lg:w-[calc((100cqi-32px)/3)] xl:w-[calc((100cqi-48px)/4)] min-w-[200px] bg-white rounded-2xl border border-slate-200/85 hover:border-[#081f4d]/25 shadow-[0_6px_22px_-12px_rgba(8,31,77,0.10)] hover:shadow-[0_22px_44px_-14px_rgba(8,31,77,0.20)] hover:-translate-y-1 transition-all duration-300 p-4 flex flex-col justify-between"
       >
         <div>
           {/* Clean Square Studio Product Frame */}

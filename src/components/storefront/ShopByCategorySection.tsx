@@ -409,7 +409,7 @@ export default function ShopByCategorySection() {
         className="pointer-events-none absolute -top-24 left-[18%] w-[540px] h-[220px] rounded-full bg-[#b8ff5c]/20 blur-3xl"
       />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-[95%] mx-auto">
         {/* Editorial Header + Quick Group Pills + Pause/Play */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">

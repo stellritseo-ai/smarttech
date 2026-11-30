@@ -64,53 +64,67 @@ export default function CartPage() {
   }
 
   return (
-    <div className="bg-slate-50 min-h-screen py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-8">
-          Shopping Cart ({items.reduce((acc, i) => acc + i.quantity, 0)})
-        </h1>
+    <div className="bg-[#f4f6f9] min-h-screen py-8 sm:py-10 pb-16">
+      <div className="w-[95%] mx-auto space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#081f4d]">
+              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#7be000]" />
+              Shopping Bag
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight mt-1">
+              Your Bag ({items.reduce((acc, i) => acc + i.quantity, 0)})
+            </h1>
+          </div>
+          <Link
+            href="/products"
+            className="text-xs font-extrabold text-[#081f4d] hover:text-brand-600 transition-colors"
+          >
+            &larr; Continue Shopping
+          </Link>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
           {/* Items Area */}
           <div className="lg:col-span-8 space-y-4">
             {/* Free shipping banner */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-subtle text-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm text-xs">
               {remainingForFreeShipping > 0 ? (
                 <p className="text-slate-600 mb-2 font-medium">
-                  Add <span className="font-bold text-brand-600">{formatCurrency(remainingForFreeShipping)}</span> more
-                  to unlock <span className="font-bold text-slate-900">Complimentary Express Air Shipping</span>!
+                  Add <span className="font-extrabold text-[#081f4d] tabular-nums">{formatCurrency(remainingForFreeShipping)}</span> more
+                  to unlock <span className="font-bold text-slate-950">Complimentary Express Air Shipping</span>
                 </p>
               ) : (
                 <p className="text-emerald-700 font-bold mb-2">
-                  ✓ You have unlocked FREE Worldwide Express Shipping!
+                  ✓ You have unlocked FREE Worldwide Express Air Shipping!
                 </p>
               )}
               <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                 <div
-                  className="bg-brand-600 h-2 rounded-full transition-all duration-300"
+                  className="bg-gradient-to-r from-[#081f4d] to-[#6ec800] h-2 rounded-full transition-all duration-300"
                   style={{ width: `${progressToFreeShipping}%` }}
                 />
               </div>
             </div>
 
             {/* Items Card */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-subtle divide-y divide-slate-100 overflow-hidden">
+            <div className="bg-white rounded-[24px] border border-slate-200/80 shadow-sm divide-y divide-slate-100 overflow-hidden">
               {items.map((item) => (
-                <div key={`${item.productId}-${item.variantId || 'main'}`} className="p-6 flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between">
-                  <div className="flex items-center gap-4 min-w-0">
+                <div key={`${item.productId}-${item.variantId || 'main'}`} className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center justify-between">
+                  <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 w-full sm:w-auto">
                     <div className="w-20 h-20 rounded-2xl bg-slate-50 border border-slate-200/80 relative shrink-0 overflow-hidden">
-                      <Image src={item.image} alt={item.name} fill className="object-cover" />
+                      <Image src={item.image} alt={item.name} fill sizes="80px" className="object-cover" />
                     </div>
-                    <div>
-                      <Link href={`/products/${item.slug}`} className="text-sm font-bold text-slate-900 hover:text-brand-600 transition truncate block max-w-md">
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/products/${item.slug}`} className="text-sm font-extrabold text-slate-950 hover:text-[#081f4d] transition line-clamp-2 leading-snug">
                         {item.name}
                       </Link>
                       {item.variantTitle && (
-                        <p className="text-xs text-slate-500 mt-0.5">{item.variantTitle}</p>
+                        <p className="text-xs text-slate-500 mt-0.5 truncate">{item.variantTitle}</p>
                       )}
-                      <p className="text-xs text-slate-400 font-mono mt-0.5">SKU: {item.sku}</p>
-                      <p className="text-sm font-black text-slate-900 mt-2 sm:hidden">
-                        {formatCurrency(item.price)}
+                      <p className="text-[11px] text-slate-400 font-mono mt-0.5">SKU: {item.sku}</p>
+                      <p className="text-sm font-black text-slate-950 tabular-nums mt-1.5 sm:hidden">
+                        {formatCurrency(item.price * item.quantity)}
                       </p>
                     </div>
                   </div>
@@ -234,7 +248,7 @@ export default function CartPage() {
 
               <Link
                 href="/checkout"
-                className="w-full py-4 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-500/25 transition"
+                className="w-full h-12 bg-[#7be000] hover:bg-[#8be31a] text-[#040b18] rounded-full font-black text-sm flex items-center justify-center gap-2 shadow-[0_14px_30px_-10px_rgba(123,224,0,0.5)] transition-all active:scale-[0.98]"
               >
                 Proceed to Checkout <ArrowRight className="w-4 h-4" />
               </Link>

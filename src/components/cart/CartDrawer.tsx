@@ -56,46 +56,48 @@ export default function CartDrawer() {
         onClick={() => setIsCartOpen(false)}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
+        <div className="w-screen sm:max-w-md bg-white shadow-2xl flex flex-col justify-between h-[100dvh]">
           {/* Header */}
-          <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-slate-900">Your Cart</h2>
-              <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-600">
+              <h2 className="text-base sm:text-lg font-black text-slate-950 tracking-tight">Your Bag</h2>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#081f4d]/10 text-[#081f4d] tabular-nums">
                 {items.reduce((acc, i) => acc + i.quantity, 0)} items
               </span>
             </div>
             <button
+              type="button"
+              aria-label="Close shopping bag"
               onClick={() => setIsCartOpen(false)}
-              className="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition"
+              className="w-9 h-9 text-slate-500 hover:text-slate-900 rounded-full hover:bg-slate-100 flex items-center justify-center transition"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Free Shipping Progress Meter */}
-          <div className="bg-slate-50 px-6 py-3 border-b border-slate-100 text-xs">
+          <div className="bg-[#f4f6f9] px-4 sm:px-6 py-3 border-b border-slate-200/75 text-xs">
             {remainingForFreeShipping > 0 ? (
               <p className="text-slate-600 mb-2">
-                Add <span className="font-bold text-brand-600">{formatCurrency(remainingForFreeShipping)}</span> more
-                for <span className="font-semibold text-slate-900">FREE Express Air Delivery</span>!
+                Add <span className="font-extrabold text-[#081f4d] tabular-nums">{formatCurrency(remainingForFreeShipping)}</span> more
+                for <span className="font-bold text-slate-950">FREE Express Air Delivery</span>
               </p>
             ) : (
-              <p className="text-emerald-700 font-semibold mb-2 flex items-center gap-1.5">
-                🎉 Congratulations! You have qualified for FREE Express Delivery!
+              <p className="text-emerald-700 font-bold mb-2 flex items-center gap-1.5">
+                ✓ Unlocked FREE Express Air Delivery
               </p>
             )}
             <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
               <div
-                className="bg-brand-600 h-1.5 rounded-full transition-all duration-300"
+                className="bg-gradient-to-r from-[#081f4d] to-[#6ec800] h-1.5 rounded-full transition-all duration-300"
                 style={{ width: `${progressToFreeShipping}%` }}
               />
             </div>
           </div>
 
           {/* Cart Items List */}
-          <div className="flex-1 overflow-y-auto px-6 py-4 divide-y divide-slate-100">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 divide-y divide-slate-100">
             {items.length === 0 ? (
               <div className="py-20 text-center">
                 <div className="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">

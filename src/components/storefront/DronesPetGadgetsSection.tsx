@@ -310,7 +310,7 @@ export default function DronesPetGadgetsSection() {
             type="button"
             onClick={handlePrev}
             aria-label={`Previous ${config.title}`}
-            className="absolute -left-2 sm:-left-3 top-[28%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+            className="absolute left-1.5 sm:-left-3 top-[28%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
           </button>
@@ -319,7 +319,7 @@ export default function DronesPetGadgetsSection() {
             type="button"
             onClick={handleNext}
             aria-label={`Next ${config.title}`}
-            className="absolute -right-2 sm:-right-3 top-[28%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+            className="absolute right-1.5 sm:-right-3 top-[28%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
           >
             <ChevronRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
           </button>
@@ -570,11 +570,11 @@ export default function DronesPetGadgetsSection() {
       className="relative py-16 sm:py-20 bg-white border-b border-slate-200/75"
     >
       <div className="w-[95%] mx-auto">
-        <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-10 xl:gap-14">
-          {/* Subtle Vertical Architectural Hairline Divider on Desktop */}
+        <div className="relative grid grid-cols-1 xl:grid-cols-2 gap-12 xl:gap-14">
+          {/* Subtle Vertical Architectural Hairline Divider on Wide Desktop */}
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute inset-y-2 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-slate-200 to-transparent pointer-events-none"
+            className="hidden xl:block absolute inset-y-2 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-slate-200 to-transparent pointer-events-none"
           />
 
           {/* Left 50%: Drones (3 cards visible) */}

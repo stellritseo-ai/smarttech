@@ -512,7 +512,7 @@ export default function Navbar() {
         <div className="site-header-surface">
           <div className="w-[95%] mx-auto">
             {/* Primary Row: Brand + Spotlight Search + Action Cluster */}
-            <div className="relative z-20 flex items-center justify-between h-[72px] gap-4 lg:gap-8">
+            <div className="relative z-20 flex items-center justify-between h-16 sm:h-[72px] gap-2 sm:gap-4 lg:gap-8">
               {/* Brand Logo */}
               <Link
                 href="/"
@@ -523,7 +523,7 @@ export default function Navbar() {
                   src={logoImg}
                   alt="Smart Tech Shopping"
                   priority
-                  className="h-11 sm:h-12 lg:h-[54px] w-auto object-contain select-none"
+                  className="h-9 sm:h-11 lg:h-[52px] w-auto object-contain select-none"
                 />
               </Link>
 
@@ -964,14 +964,14 @@ export default function Navbar() {
                   )}
                 </button>
 
-                {/* Mobile Drawer Toggle */}
+                {/* Mobile & Tablet Drawer Toggle */}
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen((v) => !v)}
                   aria-expanded={mobileMenuOpen}
                   aria-controls="mobile-nav-drawer"
                   aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                  className="md:hidden w-10 h-10 flex items-center justify-center text-slate-800 hover:bg-slate-100 rounded-full transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+                  className="lg:hidden w-10 h-10 flex items-center justify-center text-slate-800 hover:bg-slate-100 rounded-full transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
                 >
                   {mobileMenuOpen ? (
                     <X className="w-5 h-5" aria-hidden="true" />
@@ -982,12 +982,12 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* 3. Primary Navigation Bar (Desktop) */}
+            {/* 3. Primary Navigation Bar (iPad Landscape & Desktop) */}
             <nav
               ref={primaryNavRef}
               aria-label="Primary"
               onBlur={handlePrimaryNavBlur}
-              className="relative z-10 hidden md:flex items-center justify-between h-12 border-t border-slate-200/70"
+              className="relative z-10 hidden lg:flex items-center justify-between h-12 border-t border-slate-200/70"
             >
               <ul className="flex items-center gap-0.5 lg:gap-1.5">
                 {/* 1. HOME */}
@@ -1046,7 +1046,7 @@ export default function Navbar() {
                       className="nav-popover-enter origin-top absolute top-full left-0 right-0 pt-2 z-50"
                     >
                       <div className="bg-white border border-slate-200/90 rounded-3xl shadow-[0_28px_70px_-14px_rgba(8,31,77,0.25),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden">
-                      <div className="p-6 lg:p-7 grid grid-cols-4 gap-6 lg:gap-7">
+                      <div className="p-6 lg:p-7 grid grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-7 max-h-[75vh] overflow-y-auto">
                         {/* Column 1: Smart Phones & Accessories + Hobby & Toys */}
                         <div className="space-y-6">
                           {renderShopGroupColumn(shopGroupById('smart-phones-accessories'))}
@@ -1565,18 +1565,18 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* 4. Mobile Navigation Drawer + Backdrop */}
+        {/* 4. Mobile & Tablet Navigation Drawer + Backdrop */}
         {mobileMenuOpen && (
           <>
             <div
               aria-hidden="true"
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden fixed inset-0 top-[72px] bg-slate-950/35 backdrop-blur-[2px] z-30"
+              className="lg:hidden fixed inset-0 top-16 sm:top-[72px] bg-slate-950/35 backdrop-blur-[2px] z-30"
             />
             <nav
               id="mobile-nav-drawer"
               aria-label="Mobile"
-              className="nav-popover-enter origin-top md:hidden relative z-40 border-t border-slate-200/90 bg-white px-[2.5%] pt-4 pb-6 space-y-4 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.24)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
+              className="nav-popover-enter origin-top lg:hidden relative z-40 border-t border-slate-200/90 bg-white px-[2.5%] pt-4 pb-6 space-y-4 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.24)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
             >
               {/* Mobile Search */}
               <form onSubmit={handleSearchSubmit} role="search" className="relative">

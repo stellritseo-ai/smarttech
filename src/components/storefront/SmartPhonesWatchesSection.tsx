@@ -339,7 +339,7 @@ export default function SmartPhonesWatchesSection({ products }: SmartPhonesWatch
             type="button"
             onClick={handlePrev}
             aria-label={`Previous ${config.title}`}
-            className="absolute -left-2 sm:-left-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+            className="absolute left-1.5 sm:-left-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
           </button>
@@ -349,7 +349,7 @@ export default function SmartPhonesWatchesSection({ products }: SmartPhonesWatch
             type="button"
             onClick={handleNext}
             aria-label={`Next ${config.title}`}
-            className="absolute -right-2 sm:-right-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+            className="absolute right-1.5 sm:-right-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.14)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
           >
             <ChevronRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
           </button>

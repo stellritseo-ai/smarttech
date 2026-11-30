@@ -319,7 +319,7 @@ export default function HobbyToysSection() {
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous Hobby & Toys products"
-                className="absolute -left-2 sm:-left-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.16)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+                className="absolute left-1.5 sm:-left-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.16)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
               </button>
@@ -328,14 +328,14 @@ export default function HobbyToysSection() {
                 type="button"
                 onClick={handleNext}
                 aria-label="Next Hobby & Toys products"
-                className="absolute -right-2 sm:-right-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.16)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
+                className="absolute right-1.5 sm:-right-3 top-[31%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#081f4d] text-[#081f4d] hover:text-white border border-slate-200/90 hover:border-[#081f4d] shadow-[0_8px_22px_rgba(8,31,77,0.16)] flex items-center justify-center touch-manipulation transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d]"
               >
                 <ChevronRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
               </button>
 
               <div
                 key={`hobby-offset-${offset}`}
-                className="hero-content-enter grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-5 h-full"
+                className="hero-content-enter grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-5 h-full"
               >
                 {visibleFour.map((item) => {
                   const { product, isOnSale, hasFromPrice, showReviews, swatches, extraSwatches } =

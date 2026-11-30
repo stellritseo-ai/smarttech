@@ -179,7 +179,7 @@ export default function EditorialSection() {
                       {coverStory.excerpt}
                     </p>
 
-                    <div className="mt-6 pt-5 border-t border-white/15 flex items-center justify-between gap-4">
+                    <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           aria-hidden="true"
@@ -226,7 +226,7 @@ export default function EditorialSection() {
                       className="group relative py-4 first:pt-4 last:pb-1 flex items-center gap-4 rounded-xl focus-within:ring-2 focus-within:ring-[#081f4d] focus-within:ring-offset-2"
                     >
                       {/* Clean Rounded Thumbnail */}
-                      <div className="relative w-24 h-24 sm:w-[112px] sm:h-[96px] rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200/60">
+                      <div className="relative w-20 h-20 sm:w-[112px] sm:h-[96px] rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200/60">
                         <Image
                           src={post.featuredImage.url}
                           alt={post.featuredImage.altText || post.title}

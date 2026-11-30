@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
@@ -6,6 +6,13 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import { getSiteUrl } from '@/lib/site-url';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#061128',
+};
 
 export const metadata: Metadata = {
   title: {
@@ -39,8 +46,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen flex flex-col bg-white text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
+    <html lang="en" className="overflow-x-clip">
+      <body className="min-h-screen flex flex-col bg-white text-slate-900 antialiased overflow-x-clip selection:bg-brand-500 selection:text-white">
         <AuthProvider>
           <CartProvider>
             <Navbar />
