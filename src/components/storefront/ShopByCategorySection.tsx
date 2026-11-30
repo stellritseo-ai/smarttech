@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 
 type CategoryGroup = 'all' | 'mobile-pc' | 'gaming' | 'home-smart' | 'outdoor-drones';
 
@@ -172,12 +172,24 @@ const SHOP_BY_CATEGORIES: QuickCategoryItem[] = [
   },
 ];
 
+// Smooth glide velocity (pixels per second, framerate-independent)
+const AUTO_SCROLL_SPEED_PX_PER_SEC = 48;
+
 export default function ShopByCategorySection() {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const prevBtnRef = useRef<HTMLButtonElement>(null);
-  const nextBtnRef = useRef<HTMLButtonElement>(null);
+  const firstSetRef = useRef<HTMLDivElement>(null);
+
+  const isHoveredRef = useRef(false);
+  const isFocusedRef = useRef(false);
+  const isTouchingRef = useRef(false);
+  const manualStepUntilRef = useRef(0);
+  const touchResumeTimerRef = useRef<number | null>(null);
+  const fractionalScrollRef = useRef(0);
 
   const [activeGroup, setActiveGroup] = useState<CategoryGroup>('all');
+  const [isPausedByUser, setIsPausedByUser] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isInfiniteActive, setIsInfiniteActive] = useState(true);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -187,63 +199,219 @@ export default function ShopByCategorySection() {
     return SHOP_BY_CATEGORIES.filter((c) => c.group === activeGroup);
   }, [activeGroup]);
 
-  const syncScrollState = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
-    setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollLeft / maxScroll)) : 1);
+  // Only duplicate items for infinite marquee when there are enough cards to overflow
+  const shouldLoop = visibleCategories.length >= 5;
+
+  // Respect OS reduced-motion setting
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Reset scroll to start cleanly whenever the group filter switches
+  const measureLoopWidth = useCallback(() => {
+    const setEl = firstSetRef.current;
+    if (!setEl) return 0;
+    // Include the flex gap between set 1 and set 2 (16px on sm+, 14px on mobile)
+    const styles = window.getComputedStyle(scrollerRef.current!);
+    const gap = parseFloat(styles.columnGap || styles.gap || '16') || 16;
+    return setEl.scrollWidth + gap;
+  }, []);
+
+  const syncScrollMetrics = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    const singleSetWidth = measureLoopWidth();
+    const overflows = singleSetWidth > el.clientWidth + 8;
+    setIsInfiniteActive(shouldLoop && overflows);
+
+    if (shouldLoop && overflows && singleSetWidth > 0) {
+      setCanScrollLeft(true);
+      setCanScrollRight(true);
+      const normalized = ((el.scrollLeft % singleSetWidth) + singleSetWidth) % singleSetWidth;
+      setScrollProgress(normalized / singleSetWidth);
+    } else {
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      setCanScrollLeft(el.scrollLeft > 4);
+      setCanScrollRight(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
+      setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollLeft / maxScroll)) : 0);
+    }
+  }, [measureLoopWidth, shouldLoop]);
+
+  // Reset scroll cleanly when switching category filter group
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    el.scrollTo({ left: 0, behavior: 'auto' });
-    const id = requestAnimationFrame(syncScrollState);
+    el.scrollLeft = 0;
+    fractionalScrollRef.current = 0;
+    const id = requestAnimationFrame(syncScrollMetrics);
     return () => cancelAnimationFrame(id);
-  }, [activeGroup, syncScrollState]);
+  }, [activeGroup, syncScrollMetrics]);
 
+  // Listen for manual scrolls & window resizes
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
 
-    syncScrollState();
+    syncScrollMetrics();
     let rafId = 0;
-    const handleScroll = () => {
+
+    const onScroll = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(syncScrollState);
+      rafId = requestAnimationFrame(() => {
+        // Keep manual horizontal wheel/drag scrolling seamlessly wrapped when looping
+        if (shouldLoop) {
+          const singleSetWidth = measureLoopWidth();
+          if (singleSetWidth > el.clientWidth + 8) {
+            if (el.scrollLeft >= singleSetWidth) {
+              el.scrollLeft -= singleSetWidth;
+            }
+          }
+        }
+        syncScrollMetrics();
+      });
     };
 
-    el.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', syncScrollState);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', syncScrollMetrics);
 
     return () => {
       cancelAnimationFrame(rafId);
-      el.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', syncScrollState);
+      el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', syncScrollMetrics);
     };
-  }, [syncScrollState]);
+  }, [shouldLoop, measureLoopWidth, syncScrollMetrics]);
 
-  // Redirect focus cleanly if a scroll control disables while focused
+  // 60/120fps framerate-independent infinite auto-slide loop (stops immediately on hover/focus/touch/pause)
   useEffect(() => {
-    if (!canScrollLeft && document.activeElement === prevBtnRef.current && canScrollRight) {
-      nextBtnRef.current?.focus();
-    }
-    if (!canScrollRight && document.activeElement === nextBtnRef.current && canScrollLeft) {
-      prevBtnRef.current?.focus();
-    }
-  }, [canScrollLeft, canScrollRight]);
+    if (!shouldLoop || isPausedByUser || prefersReducedMotion) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const el = scrollerRef.current;
+      const isStepping = now < manualStepUntilRef.current;
+      const shouldAdvance =
+        el &&
+        !isHoveredRef.current &&
+        !isFocusedRef.current &&
+        !isTouchingRef.current &&
+        !isStepping &&
+        !document.hidden;
+
+      if (shouldAdvance) {
+        const singleSetWidth = measureLoopWidth();
+        if (singleSetWidth > el.clientWidth + 8) {
+          fractionalScrollRef.current += AUTO_SCROLL_SPEED_PX_PER_SEC * dt;
+          if (fractionalScrollRef.current >= 0.5) {
+            const delta = fractionalScrollRef.current;
+            fractionalScrollRef.current = 0;
+            let nextLeft = el.scrollLeft + delta;
+            if (nextLeft >= singleSetWidth) {
+              nextLeft -= singleSetWidth;
+            }
+            el.scrollLeft = nextLeft;
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [shouldLoop, isPausedByUser, prefersReducedMotion, measureLoopWidth]);
+
+  // Cleanup touch resume timer
+  useEffect(() => {
+    return () => {
+      if (touchResumeTimerRef.current) {
+        window.clearTimeout(touchResumeTimerRef.current);
+      }
+    };
+  }, []);
 
   const scrollByCards = (direction: 'prev' | 'next') => {
     const el = scrollerRef.current;
     if (!el) return;
-    const step = Math.max(260, Math.floor(el.clientWidth * 0.72));
-    el.scrollBy({ left: direction === 'next' ? step : -step });
+
+    const step = Math.max(260, Math.floor(el.clientWidth * 0.65));
+    const singleSetWidth = measureLoopWidth();
+
+    // Seamlessly wrap if clicking Prev while near 0 in infinite mode
+    if (isInfiniteActive && direction === 'prev' && el.scrollLeft < step && singleSetWidth > 0) {
+      el.scrollLeft += singleSetWidth;
+    }
+
+    manualStepUntilRef.current = performance.now() + 550;
+    el.scrollBy({
+      left: direction === 'next' ? step : -step,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
   };
 
-  const showProgressBar = canScrollLeft || canScrollRight;
+  const renderCard = (category: QuickCategoryItem, idx: number, isClone: boolean) => (
+    <Link
+      key={isClone ? `${category.id}-clone` : category.id}
+      href={category.href}
+      tabIndex={isClone ? -1 : undefined}
+      aria-hidden={isClone ? true : undefined}
+      className="group flex-none w-[158px] sm:w-[174px] lg:w-[186px] flex flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-2xl"
+    >
+      {/* Signature Crisp White-Framed Studio Tile */}
+      <div className="relative p-1.5 rounded-[18px] bg-white shadow-[0_14px_32px_-12px_rgba(4,11,27,0.48)] ring-1 ring-white/75 group-hover:ring-[#b8ff5c] group-hover:-translate-y-1.5 group-hover:shadow-[0_24px_46px_-12px_rgba(4,11,27,0.68)] transition-all duration-300 ease-out">
+        <div className="relative aspect-[4/3] w-full rounded-[12px] overflow-hidden bg-slate-100">
+          <Image
+            src={category.image}
+            alt={isClone ? '' : category.alt}
+            fill
+            loading="lazy"
+            sizes="190px"
+            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.09] select-none"
+          />
+
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#050e22]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          />
+
+          <span
+            aria-hidden="true"
+            className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#050e22]/70 backdrop-blur-md text-[9px] font-mono font-bold text-white/95 tabular-nums opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+          >
+            {String(idx + 1).padStart(2, '0')}
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/95 text-[#081f4d] shadow-md flex items-center justify-center opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200"
+          >
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </span>
+        </div>
+      </div>
+
+      {/* Centered Title + Micro Subtitle */}
+      <div className="mt-2.5 text-center px-1">
+        <span className="block text-[12.5px] sm:text-[13px] font-bold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] group-hover:text-[#dcffa6] transition-colors truncate">
+          {category.label}
+        </span>
+        <span className="block text-[10px] font-medium text-white/70 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] truncate mt-0.5">
+          {category.subtitle}
+        </span>
+      </div>
+    </Link>
+  );
+
+  const showProgressBar = isInfiniteActive || canScrollLeft || canScrollRight;
 
   return (
     <section
@@ -261,7 +429,7 @@ export default function ShopByCategorySection() {
       />
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Header + Quick Group Pills + View All */}
+        {/* Editorial Header + Quick Group Pills + Pause/Play + View All */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div className="flex flex-wrap items-center justify-between lg:justify-start gap-3">
             <div className="flex items-center gap-3">
@@ -276,7 +444,6 @@ export default function ShopByCategorySection() {
               </span>
             </div>
 
-            {/* Mobile View All Link */}
             <Link
               href="/products"
               className="lg:hidden group inline-flex items-center gap-1 text-xs font-bold text-white hover:text-[#b8ff5c] transition-colors py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -286,8 +453,7 @@ export default function ShopByCategorySection() {
             </Link>
           </div>
 
-          {/* Right Cluster: Quick Group Pills + Desktop View All */}
-          <div className="flex items-center justify-between lg:justify-end gap-4">
+          <div className="flex items-center justify-between lg:justify-end gap-3">
             <div
               role="group"
               aria-label="Filter category strip"
@@ -313,6 +479,22 @@ export default function ShopByCategorySection() {
               })}
             </div>
 
+            {isInfiniteActive && (
+              <button
+                type="button"
+                onClick={() => setIsPausedByUser((p) => !p)}
+                aria-pressed={isPausedByUser}
+                aria-label={isPausedByUser ? 'Resume category auto-slide' : 'Pause category auto-slide'}
+                className="w-8 h-8 rounded-full bg-[#050e20]/40 hover:bg-[#050e20]/65 backdrop-blur-md border border-white/15 text-white/90 hover:text-white flex items-center justify-center shrink-0 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {isPausedByUser ? (
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
+                ) : (
+                  <Pause className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                )}
+              </button>
+            )}
+
             <Link
               href="/products"
               className="hidden lg:inline-flex group items-center gap-1.5 text-sm font-bold text-white hover:text-[#b8ff5c] transition-colors py-1 rounded shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -328,11 +510,37 @@ export default function ShopByCategorySection() {
           </div>
         </div>
 
-        {/* Horizontal Carousel Track + Floating Controls */}
-        <div className="relative">
+        {/* Infinite Auto-Sliding Carousel Track (pauses instantly on hover, focus, or touch) */}
+        <div
+          className="relative"
+          onMouseEnter={() => {
+            isHoveredRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isHoveredRef.current = false;
+          }}
+          onFocusCapture={() => {
+            isFocusedRef.current = true;
+          }}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+              isFocusedRef.current = false;
+            }
+          }}
+          onTouchStart={() => {
+            isTouchingRef.current = true;
+            if (touchResumeTimerRef.current) {
+              window.clearTimeout(touchResumeTimerRef.current);
+            }
+          }}
+          onTouchEnd={() => {
+            touchResumeTimerRef.current = window.setTimeout(() => {
+              isTouchingRef.current = false;
+            }, 1500);
+          }}
+        >
           {/* Left Floating Circular Control */}
           <button
-            ref={prevBtnRef}
             type="button"
             onClick={() => scrollByCards('prev')}
             disabled={!canScrollLeft}
@@ -348,7 +556,6 @@ export default function ShopByCategorySection() {
 
           {/* Right Floating Circular Control */}
           <button
-            ref={nextBtnRef}
             type="button"
             onClick={() => scrollByCards('next')}
             disabled={!canScrollRight}
@@ -362,75 +569,36 @@ export default function ShopByCategorySection() {
             <ChevronRight className="w-5 h-5 stroke-[2.25]" aria-hidden="true" />
           </button>
 
-          {/* Native Scroll-Snap Track with Transparent Edge-Fade Mask */}
+          {/* Scrollable Track with Transparent Gradient Edge-Fade Mask */}
           <div
             ref={scrollerRef}
-            className={`category-strip-scroller no-scrollbar flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-proximity overscroll-x-contain py-2.5 px-0.5 ${
+            className={`category-strip-scroller no-scrollbar flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto overscroll-x-contain py-2.5 px-0.5 ${
               canScrollLeft ? 'more-start' : ''
             } ${canScrollRight ? 'more-end' : ''}`}
           >
-            {visibleCategories.map((category, idx) => (
-              <Link
-                key={category.id}
-                href={category.href}
-                className="group snap-start flex-none w-[158px] sm:w-[174px] lg:w-[186px] flex flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-2xl"
+            {/* Primary Accessible Category Set */}
+            <div ref={firstSetRef} className="flex items-stretch gap-3.5 sm:gap-4 shrink-0">
+              {visibleCategories.map((category, idx) => renderCard(category, idx, false))}
+            </div>
+
+            {/* Seamless Visual Clone Set for Infinite Loop (hidden from AT & tab order) */}
+            {shouldLoop && (
+              <div
+                aria-hidden="true"
+                className="flex items-stretch gap-3.5 sm:gap-4 shrink-0"
               >
-                {/* Signature Crisp White-Framed Studio Tile */}
-                <div className="relative p-1.5 rounded-[18px] bg-white shadow-[0_14px_32px_-12px_rgba(4,11,27,0.48)] ring-1 ring-white/75 group-hover:ring-[#b8ff5c] group-hover:-translate-y-1.5 group-hover:shadow-[0_24px_46px_-12px_rgba(4,11,27,0.68)] transition-all duration-300 ease-out">
-                  <div className="relative aspect-[4/3] w-full rounded-[12px] overflow-hidden bg-slate-100">
-                    <Image
-                      src={category.image}
-                      alt={category.alt}
-                      fill
-                      loading="lazy"
-                      sizes="190px"
-                      className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.09] select-none"
-                    />
-
-                    {/* Subtle Hover Scrim */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#050e22]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    />
-
-                    {/* Subtle Hover Index Chip */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#050e22]/70 backdrop-blur-md text-[9px] font-mono font-bold text-white/95 tabular-nums opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-
-                    {/* Hover Corner Action Pill */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/95 text-[#081f4d] shadow-md flex items-center justify-center opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200"
-                    >
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </div>
-
-                {/* Centered Title + Micro Subtitle */}
-                <div className="mt-2.5 text-center px-1">
-                  <span className="block text-[12.5px] sm:text-[13px] font-bold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] group-hover:text-[#dcffa6] transition-colors truncate">
-                    {category.label}
-                  </span>
-                  <span className="block text-[10px] font-medium text-white/70 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] truncate mt-0.5">
-                    {category.subtitle}
-                  </span>
-                </div>
-              </Link>
-            ))}
+                {visibleCategories.map((category, idx) => renderCard(category, idx, true))}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Live Scroll Progress Rail (shown whenever strip overflows horizontally) */}
+        {/* Live Scroll Progress Rail */}
         {showProgressBar && (
           <div className="mt-4 flex items-center justify-center gap-3" aria-hidden="true">
             <div className="relative h-1 w-36 sm:w-48 rounded-full bg-white/15 overflow-hidden">
               <div
-                className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-gradient-to-r from-[#98eb34] to-white transition-transform duration-150 ease-out"
+                className="absolute inset-y-0 left-0 w-1/3 rounded-full bg-gradient-to-r from-[#98eb34] to-white"
                 style={{
                   transform: `translateX(${scrollProgress * 200}%)`,
                 }}

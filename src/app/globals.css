@@ -278,12 +278,6 @@ body {
   --fade-end: var(--fade-size);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .category-strip-scroller {
-    scroll-behavior: smooth;
-  }
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
