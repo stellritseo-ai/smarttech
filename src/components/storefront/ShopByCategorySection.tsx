@@ -429,28 +429,18 @@ export default function ShopByCategorySection() {
       />
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Header + Quick Group Pills + Pause/Play + View All */}
+        {/* Editorial Header + Quick Group Pills + Pause/Play */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div className="flex flex-wrap items-center justify-between lg:justify-start gap-3">
-            <div className="flex items-center gap-3">
-              <h2
-                id="shop-by-categories-heading"
-                className="text-xl sm:text-2xl lg:text-[26px] font-black tracking-[-0.025em] text-[#05101f]"
-              >
-                Shop By Categories
-              </h2>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#05101f]/10 border border-[#05101f]/15 text-[10px] font-extrabold uppercase tracking-wider text-[#05101f] tabular-nums">
-                {visibleCategories.length} Items
-              </span>
-            </div>
-
-            <Link
-              href="/products"
-              className="lg:hidden group inline-flex items-center gap-1 text-xs font-bold text-white hover:text-[#b8ff5c] transition-colors py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          <div className="flex items-center gap-3">
+            <h2
+              id="shop-by-categories-heading"
+              className="text-xl sm:text-2xl lg:text-[26px] font-black tracking-[-0.025em] text-[#05101f]"
             >
-              <span className="underline decoration-white/60 underline-offset-4">View all</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
+              Shop By Categories
+            </h2>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#05101f]/10 border border-[#05101f]/15 text-[10px] font-extrabold uppercase tracking-wider text-[#05101f] tabular-nums">
+              {visibleCategories.length} Items
+            </span>
           </div>
 
           <div className="flex items-center justify-between lg:justify-end gap-3">
@@ -494,19 +484,6 @@ export default function ShopByCategorySection() {
                 )}
               </button>
             )}
-
-            <Link
-              href="/products"
-              className="hidden lg:inline-flex group items-center gap-1.5 text-sm font-bold text-white hover:text-[#b8ff5c] transition-colors py-1 rounded shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              <span className="underline decoration-white/60 underline-offset-4 group-hover:decoration-[#b8ff5c]">
-                View all
-              </span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </Link>
           </div>
         </div>
 
