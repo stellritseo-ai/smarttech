@@ -323,7 +323,7 @@ export default function HeroBanner() {
             </div>
 
             {/* Display Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-[58px] xl:text-[64px] font-black tracking-[-0.035em] text-white leading-[1.03] text-balance">
+            <h1 className="text-4xl sm:text-5xl lg:text-[58px] xl:text-[64px] font-semibold tracking-[-0.03em] text-white leading-[1.05] text-balance">
               {activeSlide.headlineTop}{' '}
               <span
                 className={`block bg-gradient-to-r ${activeSlide.accentGradient} bg-clip-text text-transparent`}
