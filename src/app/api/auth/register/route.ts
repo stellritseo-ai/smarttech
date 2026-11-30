@@ -3,6 +3,9 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { User, CustomerProfile } from '@/models';
 import { hashPassword, signToken, TOKEN_COOKIE_NAME } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function POST(req: NextRequest) {
   try {
     const { name, email, password, phone } = await req.json();

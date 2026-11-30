@@ -4,6 +4,9 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { Product } from '@/models';
 import { getSessionUser, hasAdminPermission } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
   try {
     const product = await getProductBySlug(params.slug);

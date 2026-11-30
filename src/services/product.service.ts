@@ -74,15 +74,18 @@ export async function getProducts(params: {
         .limit(limit)
         .lean();
 
-      return {
-        products: JSON.parse(JSON.stringify(products)),
-        pagination: {
-          total,
-          page,
-          limit,
-          totalPages: Math.ceil(total / limit),
-        },
-      };
+      // If DB search returns 0 matches (e.g. newly added storefront items not yet re-seeded), fall through to curated catalog fallback
+      if (products.length > 0 || !params.search) {
+        return {
+          products: JSON.parse(JSON.stringify(products)),
+          pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+          },
+        };
+      }
     } catch (err) {
       console.error('Error in getProducts from DB, falling back to seed:', err);
     }
@@ -132,15 +135,23 @@ export async function getProducts(params: {
   }
 
   if (params.minPrice !== undefined) {
-    filtered = filtered.filter((p) => p.regularPrice >= (params.minPrice || 0));
+    filtered = filtered.filter((p) => (p.salePrice ?? p.regularPrice) >= (params.minPrice || 0));
   }
   if (params.maxPrice !== undefined) {
-    filtered = filtered.filter((p) => p.regularPrice <= (params.maxPrice || 999999));
+    filtered = filtered.filter(
+      (p) => (p.salePrice ?? p.regularPrice) <= (params.maxPrice || 999999)
+    );
   }
 
-  if (params.sort === 'price-asc') filtered.sort((a, b) => a.regularPrice - b.regularPrice);
-  else if (params.sort === 'price-desc') filtered.sort((a, b) => b.regularPrice - a.regularPrice);
-  else if (params.sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+  if (params.sort === 'price-asc') {
+    filtered.sort((a, b) => (a.salePrice ?? a.regularPrice) - (b.salePrice ?? b.regularPrice));
+  } else if (params.sort === 'price-desc') {
+    filtered.sort((a, b) => (b.salePrice ?? b.regularPrice) - (a.salePrice ?? a.regularPrice));
+  } else if (params.sort === 'rating') {
+    filtered.sort((a, b) => b.rating - a.rating);
+  } else if (params.sort === 'popular' || params.sort === 'trending') {
+    filtered.sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0));
+  }
 
   const total = filtered.length;
   const paginated = filtered.slice(skip, skip + limit);

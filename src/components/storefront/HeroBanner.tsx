@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image, { StaticImageData } from 'next/image';
 import {
   ArrowRight,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Pause,
@@ -20,6 +21,7 @@ import heroBanner4 from '@/app/assets/hero-banner-4.jpg';
 
 interface HeroSlide {
   id: string;
+  chapterLabel: string;
   eyebrow: string;
   eyebrowTag: string;
   headlineTop: string;
@@ -29,8 +31,9 @@ interface HeroSlide {
   secondaryCta: { label: string; href: string };
   featuredCard: {
     badge: string;
+    priceLabel: string;
     title: string;
-    subtitle: string;
+    specs: string[];
     href: string;
   };
   image: StaticImageData;
@@ -42,6 +45,7 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'creator-laptops',
+    chapterLabel: 'Workstations',
     eyebrow: 'Next-Gen Flagship Series',
     eyebrowTag: 'Free Express Over $99',
     headlineTop: 'Technology That',
@@ -52,8 +56,9 @@ const HERO_SLIDES: HeroSlide[] = [
     secondaryCta: { label: 'Shop Laptops & PCs', href: '/categories/laptops-computers' },
     featuredCard: {
       badge: 'Featured Flagship',
+      priceLabel: '$3,199 USD',
       title: 'MacBook Pro 16" M3 Max',
-      subtitle: 'Space Black · Ready for Same-Day Dispatch',
+      specs: ['M3 Max Silicon', '36GB Unified', 'Ships Today'],
       href: '/products/macbook-pro-16-m3-max-space-black',
     },
     image: heroBanner1,
@@ -63,6 +68,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'flagship-smartphones',
+    chapterLabel: 'Smart Phones',
     eyebrow: 'Smart Phones & Accessories',
     eyebrowTag: 'Factory Unlocked Global',
     headlineTop: 'Precision Titanium.',
@@ -73,8 +79,9 @@ const HERO_SLIDES: HeroSlide[] = [
     secondaryCta: { label: 'Charging & Watches', href: '/categories/accessories' },
     featuredCard: {
       badge: 'New Arrival',
+      priceLabel: '$1,199 USD',
       title: 'iPhone 16 Pro Max Titanium',
-      subtitle: '256GB Unlocked · 2-Year Hardware Warranty',
+      specs: ['256GB Unlocked', '5x Telephoto', '2-Yr Warranty'],
       href: '/products/iphone-16-pro-max-natural-titanium',
     },
     image: heroBanner2,
@@ -84,6 +91,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'creator-optics',
+    chapterLabel: 'Creator Optics',
     eyebrow: 'Cameras & Creator Optics',
     eyebrowTag: 'Studio-Grade Precision',
     headlineTop: 'Capture Every Frame',
@@ -94,8 +102,9 @@ const HERO_SLIDES: HeroSlide[] = [
     secondaryCta: { label: 'View Best Sellers', href: '/products?sort=rating' },
     featuredCard: {
       badge: 'Creator Choice',
+      priceLabel: '$2,299 USD',
       title: 'Canon EOS R6 Mark II',
-      subtitle: 'Full-Frame 4K 60p · Authorized Official Stock',
+      specs: ['24.2MP Full-Frame', '4K 60p Raw', '40fps Burst'],
       href: '/products/canon-eos-r6-mark-ii-mirrorless-camera',
     },
     image: heroBanner3,
@@ -105,19 +114,21 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 'drones-smart-tech',
+    chapterLabel: 'Drones & Smart Home',
     eyebrow: 'Drones & Connected Living',
     eyebrowTag: 'Trending Innovation',
     headlineTop: 'Smarter Tech For',
     headlineAccent: 'Home & Beyond.',
     description:
       'From 4K stabilized aerial drones and travel outdoor gadgets to smart thermostats, biometric locks, and intelligent home automation.',
-    primaryCta: { label: 'Shop Smart Home', href: '/categories/smart-home' },
-    secondaryCta: { label: 'Explore Drones', href: '/products?search=Drones' },
+    primaryCta: { label: 'Explore Drones', href: '/products?search=Drones' },
+    secondaryCta: { label: 'Shop Smart Home', href: '/categories/smart-home' },
     featuredCard: {
       badge: 'Trending Now',
-      title: 'Smart Home & Aerial Tech',
-      subtitle: 'Matter Compatible · 24/7 Support Included',
-      href: '/categories/smart-home',
+      priceLabel: '$759 USD',
+      title: 'DJI Mini 3 Pro Fly More',
+      specs: ['4K/60fps HDR', 'Under 249g', '34-Min Flight'],
+      href: '/products/dji-mini-3-pro-4k-camera-drone',
     },
     image: heroBanner4,
     imageAlt: 'Hovering aerial quadcopter drone with illuminated LEDs at twilight',
@@ -140,7 +151,6 @@ export default function HeroBanner() {
   const slideStartedAtRef = useRef<number>(Date.now());
   const totalSlides = HERO_SLIDES.length;
 
-  // Respect OS reduced-motion preference for auto-advance
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -176,7 +186,6 @@ export default function HeroBanner() {
     goToSlide(activeIndex + 1, true);
   }, [activeIndex, goToSlide]);
 
-  // Auto-advance timer synced to the exact remaining ms of the CSS progress bar
   useEffect(() => {
     if (isAutoplayPaused) return;
 
@@ -194,7 +203,6 @@ export default function HeroBanner() {
     };
   }, [activeIndex, isAutoplayPaused, goToSlide]);
 
-  // Touch swipe support on mobile
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0].clientX;
   };
@@ -204,12 +212,14 @@ export default function HeroBanner() {
     const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
     touchStartXRef.current = null;
     if (Math.abs(deltaX) > 48) {
-      if (deltaX < 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
+      if (deltaX < 0) handleNext();
+      else handlePrev();
     }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') handleNext();
+    if (e.key === 'ArrowLeft') handlePrev();
   };
 
   const activeSlide = HERO_SLIDES[activeIndex];
@@ -218,6 +228,7 @@ export default function HeroBanner() {
     <section
       aria-roledescription="carousel"
       aria-label="Featured technology showcase"
+      onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsHoveredOrFocused(true)}
       onMouseLeave={() => setIsHoveredOrFocused(false)}
       onFocusCapture={() => setIsHoveredOrFocused(true)}
@@ -228,7 +239,7 @@ export default function HeroBanner() {
       }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden bg-[#040b1b] text-white min-h-[560px] sm:min-h-[620px] lg:min-h-[670px] flex flex-col justify-between"
+      className="relative w-full overflow-hidden bg-[#040b18] text-white min-h-[550px] sm:min-h-[600px] lg:min-h-[640px] flex flex-col justify-between"
     >
       {/* Full-Bleed Animated Background Slides Layer */}
       <div className="absolute inset-0">
@@ -260,31 +271,33 @@ export default function HeroBanner() {
         })}
       </div>
 
-      {/* Directional Editorial Scrim for Razor-Sharp Typography Contrast */}
+      {/* Multi-Stop Directional Editorial Scrim for Razor-Sharp Contrast */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[2] bg-gradient-to-r from-[#040b1b]/95 via-[#040b1b]/75 sm:via-[#040b1b]/65 lg:via-[#040b1b]/55 to-[#040b1b]/30 sm:to-transparent pointer-events-none"
+        className="absolute inset-0 z-[2] bg-gradient-to-r from-[#040b18]/95 via-[#040b18]/75 sm:via-[#040b18]/65 lg:via-[#040b18]/50 to-[#040b18]/25 sm:to-transparent pointer-events-none"
       />
-
-      {/* Top & Bottom Edge Framing Vignette */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-[2] bg-gradient-to-b from-[#040b1b]/50 via-transparent to-[#040b1b]/85 pointer-events-none"
+        className="absolute inset-0 z-[2] bg-gradient-to-b from-[#040b18]/45 via-transparent to-[#040b18]/90 pointer-events-none"
       />
 
       {/* Subtle Ambient Brand Glow */}
       <div
         aria-hidden="true"
-        className="absolute -top-24 -left-24 z-[2] w-[460px] h-[460px] rounded-full bg-brand-600/15 blur-[130px] pointer-events-none"
+        className="absolute -top-24 -left-24 z-[2] w-[460px] h-[460px] rounded-full bg-[#2563eb]/15 blur-[130px] pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-12 right-1/4 z-[2] w-[360px] h-[360px] rounded-full bg-[#6ec800]/10 blur-[130px] pointer-events-none"
       />
 
-      {/* Polite status region for assistive technologies (only announces user-initiated changes) */}
+      {/* Polite SR-only live status */}
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
         {statusMessage}
       </p>
 
-      {/* Main Active Slide Content */}
-      <div className="relative z-10 flex-1 flex items-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16 lg:pt-20 pb-8">
+      {/* Main Active Slide Content — Aligned to 95% Site Width */}
+      <div className="relative z-10 flex-1 flex items-center w-[95%] mx-auto pt-12 sm:pt-14 lg:pt-16 pb-8">
         <div
           key={activeSlide.id}
           role="group"
@@ -293,24 +306,24 @@ export default function HeroBanner() {
           className="hero-content-enter w-full flex flex-col lg:flex-row lg:items-end justify-between gap-10"
         >
           {/* Left Editorial Column */}
-          <div className="max-w-xl space-y-5 sm:space-y-6">
+          <div className="max-w-2xl space-y-5 sm:space-y-6">
             {/* Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/[0.15] shadow-sm">
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 shadow-sm">
               <span
                 aria-hidden="true"
                 className="w-2 h-2 rounded-full bg-[#7be000] shadow-[0_0_8px_#7be000] motion-safe:animate-pulse"
               />
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/95">
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">
                 {activeSlide.eyebrow}
               </span>
               <span aria-hidden="true" className="hidden sm:inline-block w-px h-3 bg-white/20" />
-              <span className="hidden sm:inline text-[11px] font-medium text-slate-300">
+              <span className="hidden sm:inline text-[11px] font-semibold text-[#98eb34]">
                 {activeSlide.eyebrowTag}
               </span>
             </div>
 
             {/* Display Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-black tracking-[-0.03em] text-white leading-[1.05] text-balance">
+            <h1 className="text-4xl sm:text-5xl lg:text-[58px] xl:text-[64px] font-black tracking-[-0.035em] text-white leading-[1.03] text-balance">
               {activeSlide.headlineTop}{' '}
               <span
                 className={`block bg-gradient-to-r ${activeSlide.accentGradient} bg-clip-text text-transparent`}
@@ -320,7 +333,7 @@ export default function HeroBanner() {
             </h1>
 
             {/* Concise Value Proposition */}
-            <p className="text-sm sm:text-base lg:text-[17px] text-slate-300/95 max-w-lg leading-relaxed font-normal">
+            <p className="text-sm sm:text-base lg:text-[17px] text-slate-300/95 max-w-xl leading-relaxed font-normal">
               {activeSlide.description}
             </p>
 
@@ -328,7 +341,7 @@ export default function HeroBanner() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
               <Link
                 href={activeSlide.primaryCta.href}
-                className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-slate-100 text-[#081f4d] text-sm font-extrabold tracking-tight shadow-[0_16px_38px_-10px_rgba(255,255,255,0.35)] transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="group inline-flex items-center justify-center gap-2.5 h-12 sm:h-[52px] px-7 rounded-full bg-white hover:bg-[#7be000] text-[#061128] text-sm font-black tracking-tight shadow-[0_18px_42px_-12px_rgba(255,255,255,0.4)] hover:shadow-[0_18px_42px_-12px_rgba(123,224,0,0.55)] transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 <span>{activeSlide.primaryCta.label}</span>
                 <ArrowRight
@@ -339,24 +352,24 @@ export default function HeroBanner() {
 
               <Link
                 href={activeSlide.secondaryCta.href}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] backdrop-blur-md text-white border border-white/[0.18] hover:border-white/30 text-sm font-bold tracking-tight transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="inline-flex items-center justify-center gap-2 h-12 sm:h-[52px] px-7 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md text-white border border-white/20 hover:border-white/35 text-sm font-bold tracking-tight transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 <span>{activeSlide.secondaryCta.label}</span>
               </Link>
             </div>
 
-            {/* Precision Metrics Strip */}
-            <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-white/[0.12] max-w-md">
+            {/* Precision Metrics Ledger */}
+            <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-white/15 max-w-md">
               <div>
                 <p className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   100%
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 flex items-center gap-1">
+                <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 flex items-center gap-1.5">
                   <ShieldCheck
                     aria-hidden="true"
                     className="w-3.5 h-3.5 text-[#7be000] shrink-0 hidden sm:inline"
                   />
-                  <span>Authentic Gear</span>
+                  <span>Authentic OEM</span>
                 </p>
               </div>
 
@@ -364,7 +377,7 @@ export default function HeroBanner() {
                 <p className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   2-Year
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 flex items-center gap-1">
+                <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 flex items-center gap-1.5">
                   <Truck
                     aria-hidden="true"
                     className="w-3.5 h-3.5 text-brand-400 shrink-0 hidden sm:inline"
@@ -377,7 +390,7 @@ export default function HeroBanner() {
                 <p className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   4.9/5
                 </p>
-                <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 flex items-center gap-1">
+                <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 flex items-center gap-1.5">
                   <Star
                     aria-hidden="true"
                     className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0 hidden sm:inline"
@@ -388,48 +401,111 @@ export default function HeroBanner() {
             </div>
           </div>
 
-          {/* Right Bottom Floating Glass Hardware Callout (Desktop) */}
-          <div className="hidden lg:block shrink-0">
+          {/* Right Bottom Floating Glass Hardware Spotlight Card (Desktop) */}
+          <div className="hidden lg:block shrink-0 w-[340px] xl:w-[360px]">
             <Link
               href={activeSlide.featuredCard.href}
-              className="group flex items-center gap-4 bg-[#061128]/75 hover:bg-[#081938]/90 backdrop-blur-xl border border-white/[0.14] hover:border-white/25 rounded-2xl p-4 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.65)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="group block rounded-[24px] bg-[#061128]/80 hover:bg-[#081938]/90 backdrop-blur-xl border border-white/15 hover:border-[#8be31a]/45 p-5 shadow-[0_26px_60px_-14px_rgba(0,0,0,0.72)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white space-y-4"
             >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#98eb34]">
                   <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#7be000]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#98eb34]">
-                    {activeSlide.featuredCard.badge}
-                  </span>
-                </div>
-                <p className="text-sm font-extrabold text-white tracking-tight">
-                  {activeSlide.featuredCard.title}
-                </p>
-                <p className="text-[11px] text-slate-300/90">
-                  {activeSlide.featuredCard.subtitle}
-                </p>
+                  {activeSlide.featuredCard.badge}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-black text-white tabular-nums">
+                  {activeSlide.featuredCard.priceLabel}
+                </span>
               </div>
 
-              <span className="w-10 h-10 rounded-xl bg-white text-[#081f4d] group-hover:bg-[#7be000] flex items-center justify-center shrink-0 transition-colors duration-150">
-                <ArrowRight
-                  aria-hidden="true"
-                  className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                />
-              </span>
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-base font-black text-white tracking-tight truncate group-hover:text-[#98eb34] transition-colors">
+                    {activeSlide.featuredCard.title}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                    {activeSlide.featuredCard.specs.map((spec) => (
+                      <span
+                        key={spec}
+                        className="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-semibold text-slate-200"
+                      >
+                        {spec}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <span className="w-10 h-10 rounded-xl bg-white text-[#081f4d] group-hover:bg-[#7be000] flex items-center justify-center shrink-0 transition-colors duration-150">
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </span>
+              </div>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Bottom Interactive Carousel Controls Dock */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-7">
-        <div className="flex items-center justify-between gap-4 pt-4 border-t border-white/[0.08]">
-          {/* Slide Progress Markers + Counter */}
-          <div className="flex items-center gap-4">
-            <span className="text-[11px] font-mono font-bold text-slate-300 tabular-nums tracking-wider select-none">
+      {/* Bottom Interactive Editorial Chapter Dock — Aligned to 95% Width */}
+      <div className="relative z-10 w-[95%] mx-auto pb-5 sm:pb-6">
+        <div className="flex items-center justify-between gap-4 pt-4 border-t border-white/10">
+          {/* Desktop Interactive Chapter Tabs with Synced Progress Bars */}
+          <nav
+            aria-label="Choose a showcase chapter"
+            className="hidden md:grid grid-cols-4 gap-3 flex-1 max-w-3xl"
+          >
+            {HERO_SLIDES.map((slide, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => goToSlide(index, true)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className="group text-left py-1.5 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-lg space-y-2"
+                >
+                  <div className="flex items-center gap-2 text-[11px] font-bold">
+                    <span
+                      className={`font-mono tabular-nums transition-colors ${
+                        isActive ? 'text-[#98eb34]' : 'text-slate-500 group-hover:text-slate-300'
+                      }`}
+                    >
+                      0{index + 1}
+                    </span>
+                    <span
+                      className={`truncate transition-colors ${
+                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'
+                      }`}
+                    >
+                      {slide.chapterLabel}
+                    </span>
+                  </div>
+
+                  <span className="relative block h-1 w-full rounded-full bg-white/15 overflow-hidden">
+                    {isActive && (
+                      <span
+                        key={`chapter-progress-${activeIndex}`}
+                        className={`absolute inset-0 rounded-full bg-gradient-to-r from-[#7be000] to-white ${
+                          prefersReducedMotion
+                            ? 'scale-x-100'
+                            : `hero-progress-fill ${
+                                isAutoplayPaused ? 'hero-progress-paused' : ''
+                              }`
+                        }`}
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Compact Mobile Progress Indicators */}
+          <div className="flex md:hidden items-center gap-3">
+            <span className="text-[11px] font-mono font-bold text-slate-300 tabular-nums select-none">
               0{activeIndex + 1} <span className="text-slate-600">/</span> 0{totalSlides}
             </span>
-
-            <nav aria-label="Choose a slide" className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5">
               {HERO_SLIDES.map((slide, index) => {
                 const isActive = index === activeIndex;
                 return (
@@ -437,20 +513,17 @@ export default function HeroBanner() {
                     key={slide.id}
                     type="button"
                     onClick={() => goToSlide(index, true)}
-                    aria-current={isActive ? 'true' : undefined}
-                    aria-label={`Go to slide ${index + 1} of ${totalSlides}: ${slide.eyebrow}`}
-                    className="group py-3 px-1 cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded"
+                    aria-label={`Go to slide ${index + 1}`}
+                    className="py-2 px-0.5"
                   >
                     <span
                       className={`relative block h-1.5 rounded-full overflow-hidden transition-all duration-300 ${
-                        isActive
-                          ? 'w-12 sm:w-16 bg-white/25'
-                          : 'w-5 sm:w-6 bg-white/20 group-hover:bg-white/40'
+                        isActive ? 'w-10 bg-white/25' : 'w-4 bg-white/20'
                       }`}
                     >
                       {isActive && (
                         <span
-                          key={`progress-${activeIndex}`}
+                          key={`mobile-progress-${activeIndex}`}
                           className={`absolute inset-0 rounded-full bg-gradient-to-r from-[#7be000] to-white ${
                             prefersReducedMotion
                               ? 'scale-x-100'
@@ -464,17 +537,17 @@ export default function HeroBanner() {
                   </button>
                 );
               })}
-            </nav>
+            </div>
           </div>
 
-          {/* Previous / Pause-Play / Next Action Buttons */}
-          <div className="flex items-center gap-2">
+          {/* Right Pause / Prev / Next Controls */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setIsPausedByUser((p) => !p)}
               aria-label={isPausedByUser ? 'Resume automatic slideshow' : 'Pause automatic slideshow'}
               aria-pressed={isPausedByUser}
-              className="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] backdrop-blur-md border border-white/[0.14] text-white/90 hover:text-white flex items-center justify-center transition touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {isPausedByUser ? (
                 <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
@@ -487,7 +560,7 @@ export default function HeroBanner() {
               type="button"
               onClick={handlePrev}
               aria-label="Previous slide"
-              className="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] backdrop-blur-md border border-white/[0.14] text-white/90 hover:text-white flex items-center justify-center transition touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -496,7 +569,7 @@ export default function HeroBanner() {
               type="button"
               onClick={handleNext}
               aria-label="Next slide"
-              className="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] backdrop-blur-md border border-white/[0.14] text-white/90 hover:text-white flex items-center justify-center transition touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>

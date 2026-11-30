@@ -5,6 +5,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
+import { getSiteUrl } from '@/lib/site-url';
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     'Gaming Consoles',
   ],
   authors: [{ name: 'Smart Tech Shopping' }],
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://smarttechshopping.com'),
+  metadataBase: new URL(getSiteUrl()),
   openGraph: {
     title: 'Smart Tech Shopping — Technology That Moves You Forward',
     description: 'Discover innovative technology, everyday essentials and smarter ways to live, work and play.',

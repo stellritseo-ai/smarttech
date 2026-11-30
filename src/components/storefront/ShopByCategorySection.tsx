@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 
 type CategoryGroup = 'all' | 'mobile-pc' | 'gaming' | 'home-smart' | 'outdoor-drones';
 
@@ -339,25 +339,6 @@ export default function ShopByCategorySection() {
     };
   }, []);
 
-  const scrollByCards = (direction: 'prev' | 'next') => {
-    const el = scrollerRef.current;
-    if (!el) return;
-
-    const step = Math.max(260, Math.floor(el.clientWidth * 0.65));
-    const singleSetWidth = measureLoopWidth();
-
-    // Seamlessly wrap if clicking Prev while near 0 in infinite mode
-    if (isInfiniteActive && direction === 'prev' && el.scrollLeft < step && singleSetWidth > 0) {
-      el.scrollLeft += singleSetWidth;
-    }
-
-    manualStepUntilRef.current = performance.now() + 550;
-    el.scrollBy({
-      left: direction === 'next' ? step : -step,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
-  };
-
   const renderCard = (category: QuickCategoryItem, idx: number, isClone: boolean) => (
     <Link
       key={isClone ? `${category.id}-clone` : category.id}
@@ -516,36 +497,6 @@ export default function ShopByCategorySection() {
             }, 1500);
           }}
         >
-          {/* Left Floating Circular Control */}
-          <button
-            type="button"
-            onClick={() => scrollByCards('prev')}
-            disabled={!canScrollLeft}
-            aria-label="Scroll categories left"
-            className={`absolute left-1 sm:left-2 top-[40%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#081f4d] border border-white shadow-[0_12px_28px_rgba(4,11,27,0.45)] flex items-center justify-center touch-manipulation transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
-              canScrollLeft
-                ? 'opacity-100 scale-100'
-                : 'opacity-0 scale-90 pointer-events-none'
-            }`}
-          >
-            <ChevronLeft className="w-5 h-5 stroke-[2.25]" aria-hidden="true" />
-          </button>
-
-          {/* Right Floating Circular Control */}
-          <button
-            type="button"
-            onClick={() => scrollByCards('next')}
-            disabled={!canScrollRight}
-            aria-label="Scroll categories right"
-            className={`absolute right-1 sm:right-2 top-[40%] -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#081f4d] border border-white shadow-[0_12px_28px_rgba(4,11,27,0.45)] flex items-center justify-center touch-manipulation transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#081f4d] ${
-              canScrollRight
-                ? 'opacity-100 scale-100'
-                : 'opacity-0 scale-90 pointer-events-none'
-            }`}
-          >
-            <ChevronRight className="w-5 h-5 stroke-[2.25]" aria-hidden="true" />
-          </button>
-
           {/* Scrollable Track with Transparent Gradient Edge-Fade Mask */}
           <div
             ref={scrollerRef}

@@ -5,6 +5,9 @@ import { Product, Inventory } from '@/models';
 import { getSessionUser, hasAdminPermission } from '@/lib/auth';
 import { slugify, generateSKU } from '@/lib/utils';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);

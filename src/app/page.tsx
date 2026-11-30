@@ -2,8 +2,16 @@ import React from 'react';
 import {
   HeroSection,
   ShopByCategorySection,
+  LatestArrivalsSection,
   CollectionsSection,
   BestSellersSection,
+  SmartGiftingSection,
+  SmartPhonesWatchesSection,
+  GamingComputerSection,
+  DronesPetGadgetsSection,
+  HobbyToysSection,
+  TrendingFeaturedSection,
+  TravelOutdoorSection,
   PromoBannerSection,
   TopRatedSection,
   SmartHomeSection,
@@ -63,28 +71,52 @@ export default async function HomePage() {
       {/* 2. Quick-Scroll Shop By Categories Strip */}
       <ShopByCategorySection />
 
-      {/* 3. Shop by Technology Collections / Departments */}
-      <CollectionsSection />
+      {/* 3. Latest Arrivals & New Releases Showcase */}
+      <LatestArrivalsSection products={products} />
 
-      {/* 3. Best Sellers & Customer Favorites */}
+      {/* 4. Best Sellers & Customer Favorites */}
       <BestSellersSection products={products} />
 
-      {/* 4. Creator Workstation Promotional Banner */}
-      <PromoBannerSection />
+      {/* 5. Smart Gifting Wonders Showcase */}
+      <SmartGiftingSection products={products} />
 
-      {/* 5. Top Rated 4.8+ Verified Hardware */}
-      <TopRatedSection products={products} />
+      {/* 6. Dual Split Showcase: Smart Phones & Smart Watches */}
+      <SmartPhonesWatchesSection products={products} />
 
-      {/* 6. Smart Home & Spatial Audio Spotlight */}
-      <SmartHomeSection />
+      {/* 7. Explore Gaming & Computer Accessories */}
+      <GamingComputerSection products={products} />
 
-      {/* 7. Technology Editorial & Tech Journal */}
+      {/* 8. Dual Split Showcase: Drones & Pet Gadgets */}
+      <DronesPetGadgetsSection />
+
+      {/* 9. Hobby & Toys Aerial & RC Showcase */}
+      <HobbyToysSection />
+
+      {/* 10. Dual Split Matrix: Trending Now & Featured Products */}
+      <TrendingFeaturedSection />
+
+      {/* 11. Travel Outdoor Gadgets Showcase */}
+      <TravelOutdoorSection />
+
+      {/* 12. Shop by Technology Collections / Departments */}
+      {/* <CollectionsSection /> */}
+
+      {/* 6. Creator Workstation Promotional Banner */}
+      {/* <PromoBannerSection /> */}
+
+      {/* 7. Top Rated 4.8+ Verified Hardware */}
+      {/* <TopRatedSection products={products} /> */}
+
+      {/* 8. Smart Home & Spatial Audio Spotlight */}
+      {/* <SmartHomeSection /> */}
+
+      {/* 9. Technology Editorial & Tech Journal */}
       <EditorialSection />
 
-      {/* 8. 4-Pillar Customer Trust & Warranties */}
+      {/* 10. 4-Pillar Customer Trust & Warranties */}
       <TrustSection />
 
-      {/* 9. VIP Tech Insider Circle Newsletter */}
+      {/* 11. VIP Tech Insider Circle Newsletter */}
       <NewsletterSection />
     </div>
   );

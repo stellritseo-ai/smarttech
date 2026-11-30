@@ -2,8 +2,16 @@
 export { default as HeroBanner } from './HeroBanner';
 export { default as HeroSection } from './HeroSection';
 export { default as ShopByCategorySection } from './ShopByCategorySection';
+export { default as LatestArrivalsSection } from './LatestArrivalsSection';
 export { default as CollectionsSection } from './CollectionsSection';
 export { default as BestSellersSection } from './BestSellersSection';
+export { default as SmartGiftingSection } from './SmartGiftingSection';
+export { default as SmartPhonesWatchesSection } from './SmartPhonesWatchesSection';
+export { default as GamingComputerSection } from './GamingComputerSection';
+export { default as DronesPetGadgetsSection } from './DronesPetGadgetsSection';
+export { default as HobbyToysSection } from './HobbyToysSection';
+export { default as TrendingFeaturedSection } from './TrendingFeaturedSection';
+export { default as TravelOutdoorSection } from './TravelOutdoorSection';
 export { default as PromoBannerSection } from './PromoBannerSection';
 export { default as TopRatedSection } from './TopRatedSection';
 export { default as SmartHomeSection } from './SmartHomeSection';

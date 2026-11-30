@@ -5,6 +5,9 @@ import { Category } from '@/models';
 import { getSessionUser, hasAdminPermission } from '@/lib/auth';
 import { slugify } from '@/lib/utils';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET() {
   try {
     const categories = await getCategories();

@@ -90,7 +90,7 @@ export default function BestSellersSection({ products }: BestSellersSectionProps
       aria-labelledby="best-sellers-heading"
       className="relative py-20 sm:py-24 bg-white"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-[95%] mx-auto">
         {/* Editorial Header + Single-Row Scrollable Filter Tablist */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="space-y-2.5 max-w-xl">
@@ -194,7 +194,7 @@ export default function BestSellersSection({ products }: BestSellersSectionProps
           className="hero-content-enter"
         >
           {displayedProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 xl:gap-7">
               {displayedProducts.map((product, index) => (
                 <ProductCard
                   key={product._id}

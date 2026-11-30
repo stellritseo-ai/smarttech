@@ -4,6 +4,9 @@ import { getSessionUser, hasAdminPermission } from '@/lib/auth';
 import { generateOrderNumber, calculateOrderTotals } from '@/lib/utils';
 import { processPayment } from '@/lib/payments';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET(req: NextRequest) {
   try {
     const session = await getSessionUser(req);

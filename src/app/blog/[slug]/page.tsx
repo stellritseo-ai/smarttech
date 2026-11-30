@@ -5,6 +5,11 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import { Clock, User, ArrowLeft, Share2 } from 'lucide-react';
 import { INITIAL_BLOG_POSTS } from '@/data/seedData';
+import { getSiteUrl } from '@/lib/site-url';
+
+export function generateStaticParams() {
+  return INITIAL_BLOG_POSTS.map((post) => ({ slug: post.slug }));
+}
 
 interface BlogPostPageProps {
   params: { slug: string };
@@ -47,7 +52,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
       name: 'Smart Tech Shopping',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://smarttechshopping.com/logo.png',
+        url: `${getSiteUrl()}/assets/logo.png`,
       },
     },
     description: post.excerpt,

@@ -6,7 +6,11 @@ import { IUser } from '@/types';
 interface AuthContextType {
   user: IUser | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  login: (
+    email: string,
+    password: string,
+    options?: { portal?: 'visitor' | 'admin' }
+  ) => Promise<{ success: boolean; user?: IUser; error?: string }>;
   register: (name: string, email: string, password: string, phone?: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   isAdmin: boolean;
@@ -38,19 +42,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkUser();
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (
+    email: string,
+    password: string,
+    options?: { portal?: 'visitor' | 'admin' }
+  ) => {
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, portal: options?.portal }),
       });
       const data = await res.json();
       if (!res.ok) {
         return { success: false, error: data.error || 'Login failed' };
       }
       setUser(data.user);
-      return { success: true };
+      return { success: true, user: data.user };
     } catch (e: any) {
       return { success: false, error: e.message || 'Network error' };
     }

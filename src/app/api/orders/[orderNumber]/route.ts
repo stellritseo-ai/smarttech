@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getOrderByNumber, updateOrderFulfillment } from '@/services/order.service';
 import { getSessionUser, hasAdminPermission } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET(req: NextRequest, { params }: { params: { orderNumber: string } }) {
   try {
     const order = await getOrderByNumber(params.orderNumber);

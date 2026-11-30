@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { seedDatabase } from '@/services/seed.service';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function POST(req: NextRequest) {
   try {
     const { force } = await req.json().catch(() => ({ force: false }));

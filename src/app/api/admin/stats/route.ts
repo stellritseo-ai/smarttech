@@ -3,6 +3,9 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { Order, Product, User, Inventory } from '@/models';
 import { getSessionUser, hasAdminPermission } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET(req: NextRequest) {
   try {
     const session = await getSessionUser(req);

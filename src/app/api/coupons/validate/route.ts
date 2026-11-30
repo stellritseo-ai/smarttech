@@ -3,6 +3,9 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { Coupon } from '@/models';
 import { INITIAL_COUPONS } from '@/data/seedData';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function POST(req: NextRequest) {
   try {
     const { code, subtotal } = await req.json();

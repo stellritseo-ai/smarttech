@@ -91,13 +91,26 @@ export default function Navbar() {
   const primaryNavRef = useRef<HTMLElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const stickySentinelRef = useRef<HTMLDivElement>(null);
+  const closeMenuTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelCloseMenuTimer = useCallback(() => {
+    if (closeMenuTimerRef.current) {
+      clearTimeout(closeMenuTimerRef.current);
+      closeMenuTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => cancelCloseMenuTimer();
+  }, [cancelCloseMenuTimer]);
 
   const closeAllDropdowns = useCallback(() => {
+    cancelCloseMenuTimer();
     setShowSearchDropdown(false);
     setActiveMenu(null);
     setPinnedMenu(null);
     setUserDropdownOpen(false);
-  }, []);
+  }, [cancelCloseMenuTimer]);
 
   // Close transient menus automatically on route navigation
   useEffect(() => {
@@ -296,13 +309,14 @@ export default function Navbar() {
     }
   };
 
-  // Hover preview (non-touch) + click-to-pin behavior for desktop submenus
+  // Hover preview (non-touch) + forgiving close-intent grace window + click-to-pin behavior
   const handleMenuPointerEnter = (id: NavMenuId, e: React.PointerEvent) => {
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(hover: hover)').matches &&
       e.pointerType !== 'touch'
     ) {
+      cancelCloseMenuTimer();
       setShowSearchDropdown(false);
       setUserDropdownOpen(false);
       setActiveMenu(id);
@@ -314,11 +328,16 @@ export default function Navbar() {
 
   const handleMenuPointerLeave = (id: NavMenuId, e: React.PointerEvent) => {
     if (e.pointerType !== 'touch' && pinnedMenu !== id) {
-      setActiveMenu((prev) => (prev === id ? null : prev));
+      cancelCloseMenuTimer();
+      closeMenuTimerRef.current = setTimeout(() => {
+        setActiveMenu((prev) => (prev === id ? null : prev));
+        closeMenuTimerRef.current = null;
+      }, 180);
     }
   };
 
   const handleMenuTriggerClick = (id: NavMenuId) => {
+    cancelCloseMenuTimer();
     setShowSearchDropdown(false);
     setUserDropdownOpen(false);
     if (activeMenu === id && pinnedMenu !== id) {
@@ -433,7 +452,7 @@ export default function Navbar() {
           className="h-[2px] w-full bg-gradient-to-r from-[#081f4d] via-[#6ec800] to-[#2563eb] opacity-90"
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
+        <div className="w-[95%] mx-auto h-9 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 mx-auto sm:mx-0 min-w-0">
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider bg-[#6ec800]/15 text-[#98eb34] border border-[#6ec800]/30 shrink-0">
               <span
@@ -491,7 +510,7 @@ export default function Navbar() {
       {/* 2. Sticky Glassmorphic Header */}
       <header className={`site-header-sticky w-full ${isStuck ? 'is-stuck' : ''}`}>
         <div className="site-header-surface">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="w-[95%] mx-auto">
             {/* Primary Row: Brand + Spotlight Search + Action Cluster */}
             <div className="relative z-20 flex items-center justify-between h-[72px] gap-4 lg:gap-8">
               {/* Brand Logo */}
@@ -977,6 +996,7 @@ export default function Navbar() {
                     href="/"
                     aria-current={pathname === '/' ? 'page' : undefined}
                     onMouseEnter={() => {
+                      cancelCloseMenuTimer();
                       if (!pinnedMenu) setActiveMenu(null);
                     }}
                     className={triggerClass(false, pathname === '/')}
@@ -1022,8 +1042,10 @@ export default function Navbar() {
                   {activeMenu === 'shop' && (
                     <div
                       id="nav-panel-shop"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200/90 rounded-3xl shadow-[0_28px_70px_-14px_rgba(8,31,77,0.25),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                      onPointerEnter={cancelCloseMenuTimer}
+                      className="nav-popover-enter origin-top absolute top-full left-0 right-0 pt-2 z-50"
                     >
+                      <div className="bg-white border border-slate-200/90 rounded-3xl shadow-[0_28px_70px_-14px_rgba(8,31,77,0.25),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden">
                       <div className="p-6 lg:p-7 grid grid-cols-4 gap-6 lg:gap-7">
                         {/* Column 1: Smart Phones & Accessories + Hobby & Toys */}
                         <div className="space-y-6">
@@ -1095,6 +1117,7 @@ export default function Navbar() {
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </Link>
                       </div>
+                      </div>
                     </div>
                   )}
                 </li>
@@ -1132,8 +1155,10 @@ export default function Navbar() {
                   {activeMenu === 'best-selling' && (
                     <div
                       id="nav-panel-best-selling"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-72 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                      onPointerEnter={cancelCloseMenuTimer}
+                      className="nav-popover-enter origin-top-left absolute top-full left-0 pt-2 w-72 z-50"
                     >
+                      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden">
                       <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
                         <Star
                           className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
@@ -1186,6 +1211,7 @@ export default function Navbar() {
                           <ArrowRight className="w-3 h-3" aria-hidden="true" />
                         </Link>
                       </div>
+                      </div>
                     </div>
                   )}
                 </li>
@@ -1221,8 +1247,10 @@ export default function Navbar() {
                   {activeMenu === 'trending' && (
                     <div
                       id="nav-panel-trending"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-72 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                      onPointerEnter={cancelCloseMenuTimer}
+                      className="nav-popover-enter origin-top-left absolute top-full left-0 pt-2 w-72 z-50"
                     >
+                      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden">
                       <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
                         <Flame className="w-3.5 h-3.5 text-orange-500" aria-hidden="true" />
                         <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -1282,6 +1310,7 @@ export default function Navbar() {
                           </li>
                         ))}
                       </ul>
+                      </div>
                     </div>
                   )}
                 </li>
@@ -1317,8 +1346,10 @@ export default function Navbar() {
                   {activeMenu === 'blog' && (
                     <div
                       id="nav-panel-blog"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-[430px] max-w-[calc(100dvw-2rem)] bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                      onPointerEnter={cancelCloseMenuTimer}
+                      className="nav-popover-enter origin-top-left absolute top-full left-0 pt-2 w-[430px] max-w-[calc(100dvw-2rem)] z-50"
                     >
+                      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden">
                       <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
                           <BookOpen className="w-3.5 h-3.5 text-brand-600" aria-hidden="true" />
@@ -1365,6 +1396,7 @@ export default function Navbar() {
                           </li>
                         ))}
                       </ul>
+                      </div>
                     </div>
                   )}
                 </li>
@@ -1400,8 +1432,10 @@ export default function Navbar() {
                   {activeMenu === 'about' && (
                     <div
                       id="nav-panel-about"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top-left absolute top-full left-0 mt-2 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                      onPointerEnter={cancelCloseMenuTimer}
+                      className="nav-popover-enter origin-top-left absolute top-full left-0 pt-2 w-64 z-50"
                     >
+                      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden">
                       <ul className="p-2 space-y-0.5">
                         {ABOUT_MENU_ITEMS.map((item, idx) => (
                           <li key={item.label}>
@@ -1431,6 +1465,7 @@ export default function Navbar() {
                           </li>
                         ))}
                       </ul>
+                      </div>
                     </div>
                   )}
                 </li>
@@ -1466,8 +1501,10 @@ export default function Navbar() {
                   {activeMenu === 'policies' && (
                     <div
                       id="nav-panel-policies"
-                      className="nav-popover-enter nav-dropdown-bridge origin-top-right absolute top-full right-0 mt-2 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden z-50"
+                      onPointerEnter={cancelCloseMenuTimer}
+                      className="nav-popover-enter origin-top-right absolute top-full right-0 pt-2 w-64 z-50"
                     >
+                      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_24px_60px_-12px_rgba(8,31,77,0.24),0_4px_16px_-2px_rgba(15,23,42,0.08)] overflow-hidden">
                       <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#6ec800]" aria-hidden="true" />
                         <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -1508,6 +1545,7 @@ export default function Navbar() {
                           </li>
                         ))}
                       </ul>
+                      </div>
                     </div>
                   )}
                 </li>
@@ -1538,7 +1576,7 @@ export default function Navbar() {
             <nav
               id="mobile-nav-drawer"
               aria-label="Mobile"
-              className="nav-popover-enter origin-top md:hidden relative z-40 border-t border-slate-200/90 bg-white px-4 pt-4 pb-6 space-y-4 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.24)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
+              className="nav-popover-enter origin-top md:hidden relative z-40 border-t border-slate-200/90 bg-white px-[2.5%] pt-4 pb-6 space-y-4 shadow-[0_24px_50px_-12px_rgba(8,31,77,0.24)] max-h-[calc(100dvh-5rem)] overflow-y-auto"
             >
               {/* Mobile Search */}
               <form onSubmit={handleSearchSubmit} role="search" className="relative">
